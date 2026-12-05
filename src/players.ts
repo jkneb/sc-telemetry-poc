@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 
 export type Frame = Record<string, unknown>;
-export type PlayerSource = "local" | "remote";
+export type PlayerSource = "local" | "remote" | "fixture";
 
 export interface Player {
   name: string;

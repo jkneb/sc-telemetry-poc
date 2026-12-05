@@ -21,4 +21,9 @@ export const config = {
 
   // Shared secret friends must send to push their stream. Empty = no check (LAN only!)
   ingestToken: process.env.INGEST_TOKEN ?? "",
+
+  // Offline development: replay recorded frames from this folder (relative to the repo root).
+  // Empty = disabled. See `npm run dev:fixtures`.
+  fixturesDir: process.env.FIXTURES_DIR ? path.resolve(root, process.env.FIXTURES_DIR) : "",
+  fixtureIntervalMs: Number(process.env.FIXTURE_INTERVAL_MS ?? 500),
 };

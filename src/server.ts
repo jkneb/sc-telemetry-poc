@@ -6,6 +6,7 @@ import { PlayerHub } from "./players.js";
 import { TelemetryClient } from "./telemetry.js";
 import { ingestRouter } from "./ingest.js";
 import { eventsRouter } from "./events.js";
+import { startFixtureReplay } from "./fixtures.js";
 
 const hub = new PlayerHub();
 
@@ -20,6 +21,11 @@ if (config.localPlayer) {
     hub.setStatus(name, "local", connected, error);
   });
 }
+
+// Offline development: recorded frames instead of a live game
+const stopFixtures = config.fixturesDir
+  ? startFixtureReplay(hub, config.fixturesDir, config.fixtureIntervalMs)
+  : null;
 
 const app = express();
 app.use(express.static(config.publicDir));
@@ -41,6 +47,7 @@ server.requestTimeout = 0;
 
 server.listen(config.port, config.host, () => {
   console.log(`Local player: ${config.localPlayer || "(disabled)"}`);
+  if (config.fixturesDir) console.log(`Fixtures: replaying ${config.fixturesDir}`);
   console.log(`Ingest token: ${config.ingestToken ? "set" : "NOT SET (anyone can push data)"}`);
   console.log(`Local:   http://localhost:${config.port}`);
   for (const addrs of Object.values(os.networkInterfaces())) {
@@ -55,6 +62,7 @@ server.listen(config.port, config.host, () => {
 process.on("SIGINT", () => {
   console.log("\nShutting down…");
   telemetry?.stop();
+  stopFixtures?.();
   server.closeAllConnections();
   server.close(() => process.exit(0));
 });

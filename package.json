@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:fixtures": "tsx watch --env-file=.env.fixtures src/server.ts",
     "dev:web": "vite",
     "build": "vite build",
     "start": "tsx src/server.ts",

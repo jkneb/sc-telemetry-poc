@@ -54,6 +54,7 @@ src/
   ingest.ts       PUT/POST /ingest/:player, streaming upload, token check
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /events, throttled SSE broadcast + heartbeat
+  fixtures.ts     offline dev: replays fixtures/*.txt as "Player 1", "Player 2"... through PlayerHub.pushFrame (source "fixture"). Never derive a name or role from file names: identity and seat must be inferred from stream data only
   server.ts       Express app, wiring
 web/                React + Vite front end, built to web/dist (served by Express)
   index.html
@@ -63,7 +64,11 @@ web/                React + Vite front end, built to web/dist (served by Express
 vite.config.ts      root web/, dev proxy for /events and /api to the Node server
 proto/
   sc_game_telemetry_v1.proto      telemetry schema, see above
+fixtures/           recorded grpcurl output (M80 pilot, Ironclad Assault pilot, its ventral turret gunner)
+.env.fixtures       env for `npm run dev:fixtures` (LOCAL_PLAYER="", FIXTURES_DIR=fixtures)
 ```
+
+Offline dev: `npm run dev:fixtures` + `npm run dev:web`, no game needed. Fixture mode is opt-in and off in production (`FIXTURES_DIR` unset).
 
 The front end renders straight from the latest snapshot, so a block missing from it disappears.
 

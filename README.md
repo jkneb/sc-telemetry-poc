@@ -25,6 +25,8 @@ npm start
 
 During development, run `npm run dev` (server, reloads on change) and `npm run dev:web` (Vite with hot reload, proxies `/events` and `/api` to the server) side by side, then open the URL Vite prints.
 
+Without the game running, use `npm run dev:fixtures` instead of `npm run dev`: it disables the local gRPC client and replays every file in `fixtures/` as an anonymous player (Player 1, Player 2...), through the same pipeline as a live stream. Settings come from `.env.fixtures`. A fixture is raw grpcurl output, holding one or more frames; they are re-sent in a loop. File names mean nothing: who a player is and which seat they occupy must be read from the frames, as with a real stream.
+
 ## Structure
 
 ```
@@ -35,8 +37,10 @@ src/
   ingest.ts       PUT/POST /ingest/:player, streaming upload from friends
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /events, SSE broadcast (throttled)
+  fixtures.ts     offline dev: replays fixtures/ as players
   server.ts       Express app, wiring
 web/              React + Vite front end (built to web/dist)
+fixtures/         recorded grpcurl output, for offline dev
 proto/
   sc_game_telemetry_v1.proto   telemetry schema
 ```
@@ -60,6 +64,8 @@ proto/
 | `PROTO_PATH` | `proto/sc_game_telemetry_v1.proto` | |
 | `INGEST_TOKEN` | *(empty)* | set it as soon as the server is online |
 | `BROADCAST_INTERVAL_MS` | `100` | |
+| `FIXTURES_DIR` | *(empty)* | offline dev: folder of fixtures to replay, empty = disabled |
+| `FIXTURE_INTERVAL_MS` | `500` | delay between replayed frames |
 
 ## Sending your stream (friend side, in cmd)
 

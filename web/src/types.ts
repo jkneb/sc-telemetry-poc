@@ -1,7 +1,7 @@
 // Mirrors PlayerHub.snapshot() in src/players.ts, as sent on GET /events
 export interface Player {
   name: string;
-  source: "local" | "remote";
+  source: "local" | "remote" | "fixture";
   connected: boolean;
   received: number;
   error: string | null;
