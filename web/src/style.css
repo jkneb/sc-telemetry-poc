@@ -88,6 +88,7 @@ main {
 }
 
 .blocks {
+  flex-wrap: wrap;
   display: flex;
   gap: 12px;
 }
@@ -97,7 +98,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-  flex: 1;
+  flex: 1 1 220px;
 }
 
 .block h2 {
@@ -109,11 +110,33 @@ main {
   border-bottom: 1px solid var(--border);
 }
 
-.block pre {
+.block h3 {
+  margin: 0;
+  padding: 8px 12px 0;
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.block dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
   margin: 0;
   padding: 10px 12px;
-  /*max-height: 40vh;*/
-  overflow: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
+}
+
+.block dt {
+  color: var(--muted);
+}
+
+.block dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Long labels (weapon names), short values (status, count) */
+.block dl.list {
+  grid-template-columns: minmax(0, 1fr) max-content;
 }
