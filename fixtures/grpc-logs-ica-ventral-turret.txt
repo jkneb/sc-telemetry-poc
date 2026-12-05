@@ -1,0 +1,162 @@
+{
+  "vehicle": {
+    "state": {
+      "name": "DRAK_Ironclad_Assault_969446447620",
+      "className": "DRAK_Ironclad_Assault",
+      "type": "VEHICLE_TYPE_SPACESHIP",
+      "annunciators": {
+        "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+        "wpn": "ANNUNCIATOR_STATE_MINOR_ON",
+        "thr": "ANNUNCIATOR_STATE_OFF",
+        "shld": "ANNUNCIATOR_STATE_MINOR_ON",
+        "cool": "ANNUNCIATOR_STATE_OFF",
+        "qdrv": "ANNUNCIATOR_STATE_OFF",
+        "radr": "ANNUNCIATOR_STATE_NOMINAL",
+        "prox": "ANNUNCIATOR_STATE_NOMINAL",
+        "hit": "ANNUNCIATOR_STATE_NOMINAL",
+        "misl": "ANNUNCIATOR_STATE_NOMINAL"
+      },
+      "flight": {
+        "state": {
+          "isLanded": true,
+          "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"
+        },
+        "settings": {
+          "ifcsCoupled": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsEsp": {
+            "enabled": true
+          },
+          "ifcsGravityCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafe": {
+            "enabled": true
+          },
+          "ifcsCruiseMode": {},
+          "ifcsSpacebreakEnablesBoost": true,
+          "ifcsSpeedLimiter": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsProximityAssist": {
+            "enabled": true
+          },
+          "ifcsProximityAssistLanding": {
+            "enabled": true
+          },
+          "ifcsStability": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsCore": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsWindCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafeDisabledByBoost": true,
+          "ifcsCommandBehaviour": {
+            "enabled": true,
+            "active": true
+          }
+        },
+        "instruments": {
+          "boost": {
+            "reserves": 1
+          },
+          "altitude": 3.4028235e+38,
+          "radarAltitude": 11.60285,
+          "atmosphericDensity": 1.1999913
+        }
+      },
+      "power": {
+        "powerplants": true,
+        "weapons": true,
+        "coolers": true,
+        "lifeSupport": true,
+        "sensors": true,
+        "shieldGenerators": true,
+        "shieldEmitters": true
+      }
+    }
+  },
+  "weapons": {
+    "settings": {},
+    "weapons": [
+      {
+        "name": "ESPR_BallisticCannon_S5_969446447758",
+        "isPowered": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "ESPR_BallisticCannon_S5_969446447764",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "ESPR_BallisticCannon_S5_969446447745",
+        "isPowered": true,
+        "readyToFire": true,
+        "containedInPreset": true
+      },
+      {
+        "name": "ESPR_BallisticCannon_S5_969446447751",
+        "isPowered": true,
+        "containedInPreset": true
+      }
+    ],
+    "countermeasures": [
+      {
+        "type": "COUNTERMEASURE_TYPE_DECOY"
+      },
+      {
+        "type": "COUNTERMEASURE_TYPE_NOISE"
+      }
+    ]
+  },
+  "actor": {
+    "vitals": {
+      "health": {
+        "current": 97.833466,
+        "max": 100
+      },
+      "oxygen": {
+        "current": 1,
+        "max": 1
+      },
+      "hunger": {
+        "current": 85.75252,
+        "max": 100
+      },
+      "thirst": {
+        "current": 65.596954,
+        "max": 100
+      },
+      "bodyTemperature": {
+        "current": 36.5,
+        "max": 100
+      },
+      "heartRate": 59.054905,
+      "gravity": 1.0003417,
+      "pressure": 1
+    },
+    "state": {
+      "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+      "crewRole": "ACTOR_CREW_ROLE_GUNNER",
+      "seatName": "DRAK_Ironclad_MannedTurret_Bottom_Assault_969446447742",
+      "uecBalance": "14735186"
+    },
+    "environment": {
+      "externalTemperature": 20.999994,
+      "breathableAtmosphere": true
+    }
+  },
+  "turret": {}
+}

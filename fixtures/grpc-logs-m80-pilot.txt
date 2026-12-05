@@ -1,0 +1,164 @@
+{
+  "vehicle": {
+    "state": {
+      "name": "ORIG_m80_968389667417",
+      "className": "ORIG_m80",
+      "type": "VEHICLE_TYPE_SPACESHIP",
+      "annunciators": {
+        "pwr": "ANNUNCIATOR_STATE_NOMINAL",
+        "wpn": "ANNUNCIATOR_STATE_OFF",
+        "thr": "ANNUNCIATOR_STATE_OFF",
+        "shld": "ANNUNCIATOR_STATE_NOMINAL",
+        "cool": "ANNUNCIATOR_STATE_OFF",
+        "qdrv": "ANNUNCIATOR_STATE_OFF",
+        "radr": "ANNUNCIATOR_STATE_NOMINAL",
+        "prox": "ANNUNCIATOR_STATE_NOMINAL",
+        "hit": "ANNUNCIATOR_STATE_NOMINAL",
+        "misl": "ANNUNCIATOR_STATE_NOMINAL"
+      },
+      "flight": {
+        "state": {
+          "isLanded": true,
+          "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED",
+          "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"
+        },
+        "settings": {
+          "ifcsCoupled": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsEsp": {
+            "enabled": true
+          },
+          "ifcsGravityCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafe": {
+            "enabled": true
+          },
+          "ifcsCruiseMode": {},
+          "ifcsSpacebreakEnablesBoost": true,
+          "ifcsSpeedLimiter": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsProximityAssist": {
+            "enabled": true
+          },
+          "ifcsProximityAssistLanding": {
+            "enabled": true
+          },
+          "ifcsStability": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsCore": {
+            "enabled": true,
+            "active": true
+          },
+          "coursePrediction": true,
+          "ifcsWindCompensation": {
+            "enabled": true,
+            "active": true
+          },
+          "ifcsGSafeDisabledByBoost": true,
+          "ifcsCommandBehaviour": {
+            "enabled": true,
+            "active": true
+          }
+        },
+        "instruments": {
+          "speed": 3.111749e-07,
+          "gMeter": {},
+          "boost": {
+            "reserves": 1
+          },
+          "altitude": 3.4028235e+38,
+          "radarAltitude": 3.6105678,
+          "verticalSpeedIndicator": -3.1117486e-07,
+          "atmosphericDensity": 1.1999913,
+          "heading": 359.99997
+        }
+      },
+      "power": {
+        "powerplants": true,
+        "coolers": true,
+        "lifeSupport": true,
+        "sensors": true,
+        "shieldGenerators": true,
+        "shieldEmitters": true
+      }
+    }
+  },
+  "weapons": {
+    "settings": {
+      "gimbalsLocked": true
+    },
+    "weapons": [
+      {
+        "name": "HRST_LaserRepeater_S4_894328785966",
+        "containedInPreset": true
+      },
+      {
+        "name": "HRST_LaserRepeater_S4_894328785967",
+        "containedInPreset": true
+      },
+      {
+        "name": "PRAR_DistortionScatterGun_S5_859246742006",
+        "containedInPreset": true
+      },
+      {
+        "name": "PRAR_DistortionScatterGun_S5_859246742049",
+        "containedInPreset": true
+      }
+    ],
+    "countermeasures": [
+      {
+        "type": "COUNTERMEASURE_TYPE_DECOY",
+        "amount": 48
+      },
+      {
+        "type": "COUNTERMEASURE_TYPE_NOISE",
+        "amount": 5
+      }
+    ]
+  },
+  "actor": {
+    "vitals": {
+      "health": {
+        "current": 98.6864,
+        "max": 100
+      },
+      "oxygen": {
+        "current": 1,
+        "max": 1
+      },
+      "hunger": {
+        "current": 98.54705,
+        "max": 100
+      },
+      "thirst": {
+        "current": 84.7884,
+        "max": 100
+      },
+      "bodyTemperature": {
+        "current": 36.5,
+        "max": 100
+      },
+      "heartRate": 60.674206,
+      "gravity": 1.0003417,
+      "pressure": 1
+    },
+    "state": {
+      "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+      "crewRole": "ACTOR_CREW_ROLE_PILOT",
+      "seatName": "Orig_m80_Seat_Pilot_968389667455",
+      "uecBalance": "14735186"
+    },
+    "environment": {
+      "externalTemperature": 21.003672,
+      "breathableAtmosphere": true
+    }
+  }
+}
