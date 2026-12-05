@@ -55,13 +55,17 @@ src/
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /events, throttled SSE broadcast + heartbeat
   server.ts       Express app, wiring
-public/
-  index.html, style.css, app.js   one section per player, one panel per block
+web/                React + Vite front end, built to web/dist (served by Express)
+  index.html
+  src/App.tsx       one section per player, one panel per block (raw JSON for now)
+  src/useTelemetry.ts  EventSource on /events, snapshot replaced on every message
+  src/types.ts      mirrors PlayerHub.snapshot()
+vite.config.ts      root web/, dev proxy for /events and /api to the Node server
 proto/
   sc_game_telemetry_v1.proto      telemetry schema, see above
 ```
 
-The front end removes panels whose block is no longer in the snapshot (`renderBlocks`).
+The front end renders straight from the latest snapshot, so a block missing from it disappears.
 
 ## Hosting
 
@@ -69,18 +73,19 @@ The front end removes panels whose block is no longer in the snapshot (`renderBl
 - **Not Vercel or Netlify**: serverless model, limited execution time, no shared in-memory state.
 - **Not Heroku**: paid, and in maintenance-only mode since February 2026.
 - No port opening on the owner's home router.
-- Variables to set online: `LOCAL_PLAYER=""` (no game on the server) and `INGEST_TOKEN=<secret>`. `PORT` is provided by the host. Command: `npm start`.
+- Variables to set online: `LOCAL_PLAYER=""` (no game on the server) and `INGEST_TOKEN=<secret>`. `PORT` is provided by the host. Build command: `npm install && npm run build`. Start command: `npm start`.
 - `server.requestTimeout = 0` is required: friends' uploads and SSE streams last a whole session.
 
 ## Conventions
 
-- TypeScript, run with `tsx`; `npm run typecheck` must pass.
+- TypeScript, run with `tsx`; `npm run typecheck` (server + web) must pass.
 - **Code comments in English only.**
-- Keep the POC simple: no front-end framework, no feature that wasn't asked for.
+- Front end: React + Vite, no other UI library unless asked.
+- Keep the POC simple: no feature that wasn't asked for.
 - For a question or a diagnosis, answer and propose a fix without implementing it until asked.
 
 ## To do
 
 - Pick a host and deploy.
 - Test the real `grpcurl | curl.exe` chain on Windows against the chosen host (some proxies buffer or cut long uploads).
-- Possibly replace the JSON panels with real gauges (speed, health, shields).
+- Replace the raw JSON panels with real React components (speed, health, shields).

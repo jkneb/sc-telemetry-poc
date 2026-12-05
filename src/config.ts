@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const config = {
   port: Number(process.env.PORT ?? 8889),
   host: process.env.HOST ?? "0.0.0.0", // listen on all interfaces so remote devices can connect
-  publicDir: path.join(root, "public"),
+  publicDir: path.join(root, "web", "dist"), // built by `npm run build`
   broadcastIntervalMs: Number(process.env.BROADCAST_INTERVAL_MS ?? 100),
 
   // Local game (the machine running this server). Set LOCAL_PLAYER="" to disable,

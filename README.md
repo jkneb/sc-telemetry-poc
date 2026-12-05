@@ -19,10 +19,11 @@ The schema `proto/sc_game_telemetry_v1.proto` is included in the repo (only used
 ## Running
 
 ```
+npm run build   # builds the front end into web/dist
 npm start
 ```
 
-or `npm run dev` to reload on every change.
+During development, run `npm run dev` (server, reloads on change) and `npm run dev:web` (Vite with hot reload, proxies `/events` and `/api` to the server) side by side, then open the URL Vite prints.
 
 ## Structure
 
@@ -35,8 +36,7 @@ src/
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /events, SSE broadcast (throttled)
   server.ts       Express app, wiring
-public/
-  index.html, style.css, app.js
+web/              React + Vite front end (built to web/dist)
 proto/
   sc_game_telemetry_v1.proto   telemetry schema
 ```
