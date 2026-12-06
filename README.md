@@ -66,13 +66,20 @@ proto/
 | `BROADCAST_INTERVAL_MS` | `100` | |
 | `FIXTURES_DIR` | *(empty)* | offline dev: folder of fixtures to replay, empty = disabled |
 | `FIXTURE_INTERVAL_MS` | `500` | delay between replayed frames |
+| `SILENCE_TIMEOUT_MS` | `10000` | a player with no frame for this long is shown as disconnected |
 
 ## Sending your stream (friend side, in cmd)
 
 In the folder containing the `.proto`:
 
 ```
-grpcurl -plaintext -import-path . -proto sc_game_telemetry_v1.proto 127.0.0.1:2942 sc.game.telemetry.v1.GameTelemetryService/TelemetryStream | curl.exe -sS -T - -H "Authorization: Bearer SECRET" https://your-app.example.com/ingest/nickname
+for /l %i in (0,0,1) do @(grpcurl -plaintext -import-path . -proto sc_game_telemetry_v1.proto 127.0.0.1:2942 sc.game.telemetry.v1.GameTelemetryService/TelemetryStream | curl.exe -sS -T - -H "Authorization: Bearer SECRET" https://your-app.example.com/ingest/nickname & timeout /t 5 /nobreak >nul)
 ```
 
-Ctrl+C to stop.
+The command loops forever: when the game is closed (or not started yet), grpcurl fails, and it tries again 5 seconds later, so the stream comes back by itself after a restart of the game. Ctrl+C to stop.
+
+## Disconnections
+
+- A player whose stream ends, or who sends nothing for `SILENCE_TIMEOUT_MS` (frozen game, dead connection), is shown as disconnected and their data is cleared.
+- A friend's new upload replaces their previous one once it has gone silent, so a dead connection never blocks them (otherwise: 409 while their name is still streaming).
+- Browsers drop the displayed data when they lose the server and reconnect on their own. The server sends an `event: ping` every 5 s, and the page reconnects after 12 s without any message: a proxy (Vite's dev proxy, the host's) can keep the browser side open after the Node server died.

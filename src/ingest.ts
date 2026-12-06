@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { JsonObjectSplitter } from "./json-stream.js";
 import type { Frame, PlayerHub } from "./players.js";
 
@@ -11,6 +11,7 @@ const PLAYER_NAME = /^[\w-]{1,32}$/;
  */
 export function ingestRouter(hub: PlayerHub, token: string): Router {
   const router = Router();
+  const uploads = new Map<string, Request>(); // current upload per player name
 
   router.all("/ingest/:player", (req, res) => {
     if (req.method !== "PUT" && req.method !== "POST") {
@@ -30,14 +31,22 @@ export function ingestRouter(hub: PlayerHub, token: string): Router {
       return;
     }
 
-    if (hub.isStreaming(name)) {
-      res.status(409).send("This player name is already streaming\n");
-      return;
+    // One upload per name. A previous upload that went silent (see PlayerHub.expireSilent) is a
+    // dead connection the server was never told about: drop it so the friend can come back.
+    const previous = uploads.get(name);
+    if (previous) {
+      if (hub.isStreaming(name)) {
+        res.status(409).send("This player name is already streaming\n");
+        return;
+      }
+      uploads.delete(name);
+      previous.destroy();
     }
-
+    uploads.set(name, req);
     console.log(`[ingest] ${name} connected from ${req.socket.remoteAddress}`);
-    hub.setStatus(name, "remote", true);
 
+    // Shown as connected on the first frame (PlayerHub.pushFrame), not on connect: when the game
+    // is not running, grpcurl fails at once and curl uploads an empty body.
     const splitter = new JsonObjectSplitter((value) => {
       if (value && typeof value === "object") hub.pushFrame(name, "remote", value as Frame);
     });
@@ -45,15 +54,22 @@ export function ingestRouter(hub: PlayerHub, token: string): Router {
     req.setEncoding("utf8");
     req.on("data", (chunk: string) => splitter.write(chunk));
 
+    let ended = false;
     const finish = (reason: string) => {
+      // Ignore an upload that was already replaced by a newer one for the same name
+      if (uploads.get(name) !== req) return;
+      uploads.delete(name);
       console.log(`[ingest] ${name} disconnected (${reason})`);
       hub.setStatus(name, "remote", false, reason);
     };
     req.on("end", () => {
-      finish("stream ended");
+      ended = true;
+      finish("Stream ended");
       res.send("Bye\n");
     });
-    req.on("aborted", () => finish("connection lost"));
+    req.on("close", () => {
+      if (!ended) finish("Connection lost");
+    });
   });
 
   return router;

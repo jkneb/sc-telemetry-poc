@@ -39,10 +39,13 @@ Friends    ──grpcurl | curl PUT /ingest/:name─┘
   ```
   grpcurl -plaintext -import-path . -proto sc_game_telemetry_v1.proto 127.0.0.1:2942 sc.game.telemetry.v1.GameTelemetryService/TelemetryStream | curl.exe -sS -T - -H "Authorization: Bearer <TOKEN>" https://<app>/ingest/<nickname>
   ```
+  The real command wraps it in `for /l %i in (0,0,1) do @(... & timeout /t 5 /nobreak >nul)` so it retries after the game is closed and restarted (see README).
   grpcurl prints indented JSON objects one after another; `json-stream.ts` splits them by counting braces.
 - **Both sources go through `PlayerHub.pushFrame`**: any fix to the state belongs there.
 - The local gRPC client uses `keepCase: false` to get the same field names (camelCase) as grpcurl's output.
 - In-memory state only, no database.
+- **Disconnections**: a player is connected from their first frame until their stream ends or stays silent for `SILENCE_TIMEOUT_MS` (`PlayerHub.expireSilent`); then their state is cleared. A friend's new upload replaces a silent previous one with the same name.
+- **Browser side**: `useTelemetry` clears the data when the server is lost and recreates the `EventSource` itself: the browser stops retrying after an error response (500 from the Vite proxy, 502 from a host), and a proxy can keep the stream open after Node died. The server sends `event: ping` every 5 s (a real event, `: comments` are invisible to JS), the page reconnects after 12 s of silence.
 
 ## Structure
 

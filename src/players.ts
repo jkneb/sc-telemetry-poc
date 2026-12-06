@@ -62,7 +62,23 @@ export class PlayerHub extends EventEmitter<HubEvents> {
     const player = this.get(name, source);
     player.connected = connected;
     player.error = error;
+    // A stream that stopped has no current data: drop the last snapshot instead of showing it frozen
+    if (!connected) player.state = {};
     this.emit("change");
+  }
+
+  /**
+   * Marks players silent for longer than `timeoutMs` as disconnected.
+   * The game sends frames continuously while running, so silence means it is closed, frozen,
+   * or the connection died without notice (e.g. a friend's PC lost its network).
+   */
+  expireSilent(timeoutMs: number): void {
+    const now = Date.now();
+    for (const player of this.players.values()) {
+      if (player.connected && player.lastSeen !== null && now - player.lastSeen > timeoutMs) {
+        this.setStatus(player.name, player.source, false, `No data for ${Math.round(timeoutMs / 1000)} s`);
+      }
+    }
   }
 
   isStreaming(name: string): boolean {

@@ -1,7 +1,7 @@
 import { Router, type Response } from "express";
 import type { PlayerHub } from "./players.js";
 
-const HEARTBEAT_MS = 15_000;
+const HEARTBEAT_MS = 5_000; // the front end treats ~2 missed heartbeats as a dead connection
 
 /**
  * Server-Sent Events endpoint: GET /events
@@ -46,9 +46,10 @@ export function eventsRouter(hub: PlayerHub, intervalMs: number): Router {
     for (const res of viewers) res.write(payload);
   }, intervalMs);
 
-  // Comment lines keep idle connections alive through proxies and load balancers
+  // Keeps idle connections alive through proxies, and lets browsers notice a silently dead one.
+  // A real event (not a ": comment" line) because comments are invisible to EventSource.
   setInterval(() => {
-    for (const res of viewers) res.write(": ping\n\n");
+    for (const res of viewers) res.write("event: ping\ndata: ping\n\n");
   }, HEARTBEAT_MS);
 
   return router;

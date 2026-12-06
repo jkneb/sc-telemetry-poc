@@ -9,6 +9,7 @@ import { eventsRouter } from "./events.js";
 import { startFixtureReplay } from "./fixtures.js";
 
 const hub = new PlayerHub();
+const expireTimer = setInterval(() => hub.expireSilent(config.silenceTimeoutMs), 1000);
 
 // Local game, if this machine runs one
 let telemetry: TelemetryClient | null = null;
@@ -62,6 +63,7 @@ server.listen(config.port, config.host, () => {
 process.on("SIGINT", () => {
   console.log("\nShutting down…");
   telemetry?.stop();
+  clearInterval(expireTimer);
   stopFixtures?.();
   server.closeAllConnections();
   server.close(() => process.exit(0));
