@@ -96,6 +96,6 @@ The front end renders straight from the latest snapshot, so a block missing from
 
 ## To do
 
-- Test the real `grpcurl | PowerShell` chain on Windows against Render.
+- ~~Test the real `grpcurl | PowerShell` chain on Windows against Render.~~
 - Prevent two players from using the same nickname in a lobby.
 - Replace the raw JSON panels with real React components (speed, health, shields).

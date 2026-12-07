@@ -1,11 +1,11 @@
 # SC Telemetry POC
 
-Relays Star Citizen's gRPC telemetry to browsers as Server-Sent Events. The flow is one-way: nothing is ever sent back to the game.
+Relays Star Citizen's gRPC telemetry to browsers as Server-Sent Events. Flow is one-way, nothing is ever sent back to the game.
 
 ```
 Local game ──gRPC (127.0.0.1:2942)───────────────────────────────────┐
                                                                      ├──> Node (Express) ──SSE /lobby/<code>/events──> browsers
-Friends    ──grpcurl | PowerShell, POST /lobby/<code>/snapshot/x 2/s ─┘
+Players    ──grpcurl | PowerShell, POST /lobby/<code>/snapshot/x 2/s ─┘
 ```
 
 Everything happens in a lobby, identified by a short code (e.g. 6 characters). There is a single hard-coded lobby for now (`LOBBY_CODE`); knowing the code is the only access check.
@@ -25,27 +25,54 @@ npm run build   # builds the front end into web/dist
 npm start
 ```
 
-During development, run `npm run dev` (server, reloads on change) and `npm run dev:web` (Vite with hot reload, proxies the lobby's data routes and `/api` to the server) side by side, then open `/lobby/<code>` on the URL Vite prints (code `123456` by default).
+This is the production-like mode: a single Node server on port `8889` (`PORT`) serves both the built front end and the data routes. Open `http://localhost:8889/lobby/123456` (`123456` is the default `LOBBY_CODE`).
 
-Without the game running, use `npm run dev:fixtures` instead of `npm run dev`: it disables the local gRPC client and replays every file in `fixtures/` as an anonymous player (Player 1, Player 2...), through the same pipeline as a live stream. Settings come from `.env.fixtures`. A fixture is raw grpcurl output, holding one or more frames; they are re-sent in a loop. File names mean nothing: who a player is and which seat they occupy must be read from the frames, as with a real stream.
+## Local development
+
+Run the server and the front end side by side, in two terminals:
+
+```
+npm run dev       # terminal 1: Node server (tsx watch, restarts on change), port 8889
+npm run dev:web   # terminal 2: Vite, hot reload for the front end
+```
+
+Then open the URL Vite prints followed by `/lobby/<code>`, e.g. `http://localhost:5173/lobby/123456`. Vite serves the page itself and proxies the lobby's data routes (`events`, `snapshot`, `api`) and `/api` to the Node server on port 8889 (see `vite.config.ts`).
+
+### Without the game: replaying fixtures
+
+`fixtures/` holds recorded grpcurl output, one snapshot per file. Two ways to replay them:
+
+**Built-in replay.** Use `npm run dev:fixtures` instead of `npm run dev`: it replays every file in `fixtures/` as an anonymous player (Player 1, Player 2...), through the same pipeline as a live stream. Settings come from `.env.fixtures`. File names mean nothing: who a player is and which seat they occupy must be read from the frames, as with a real stream.
+
+**Acting as a remote player with curl.** This goes through the real `POST /lobby/<code>/snapshot/<player>` route, exactly like the PowerShell block below. With `npm run dev` running, in a third terminal:
+
+```
+while true; do curl -sS --data-binary @fixtures/grpc-logs-m80-pilot.txt http://localhost:8889/lobby/123456/snapshot/Jed42; sleep 0.5; done
+```
+
+- `--data-binary @file`: the `@` tells curl to send the file's contents as the request body (without it, curl would send the file name as text). `--data-binary` keeps the content byte for byte.
+- The last path segment (`Jed42`) is the player's nickname (letters, digits, `-` and `_`, max 32).
+- `sleep 0.5` gives 2 snapshots per second, like a real player. Ctrl+C to stop; the player shows as disconnected after `SILENCE_TIMEOUT_MS` (3 s).
+- To simulate several players, run one loop per terminal with another fixture (`grpc-logs-ica-pilot.txt`, `grpc-logs-ica-ventral-turret.txt`) and another nickname.
+- To test a deployed server (e.g. Render) the same way, replace `http://localhost:8889` with its URL and `123456` with its lobby code.
 
 ## Structure
 
-```
+```bash
 src/
-  config.ts       settings (env vars)
-  players.ts      in-memory registry of players and their latest snapshot
-  telemetry.ts    gRPC client for the local game, auto-reconnect
-  lobby.ts        /lobby/:code routes, checks the lobby code
-  snapshot.ts     POST /lobby/:code/snapshot/:player, one snapshot per request from friends
-  json-stream.ts  splits grpcurl's concatenated JSON output
-  events.ts       GET /lobby/:code/events, SSE broadcast (throttled)
-  fixtures.ts     offline dev: replays fixtures/ as players
-  server.ts       Express app, wiring
-web/              React + Vite front end (built to web/dist)
-fixtures/         recorded grpcurl output, for offline dev
+  config.ts       # settings (env vars)
+  players.ts      # in-memory registry of players and their latest snapshot
+  telemetry.ts    # gRPC client for the local game, auto-reconnect
+  lobby.ts        # /lobby/:code routes, checks the lobby code
+  snapshot.ts     # POST /lobby/:code/snapshot/:player, one snapshot per request from players
+  json-stream.ts  # splits grpcurl's concatenated JSON output
+  events.ts       # GET /lobby/:code/events, SSE broadcast (throttled)
+  fixtures.ts     # offline dev: replays fixtures/ as players
+  server.ts       # Express app, wiring
+web/              # React + Vite front end (built to web/dist)
+fixtures/         # recorded grpcurl output, for offline dev
 proto/
-  sc_game_telemetry_v1.proto   telemetry schema
+  sc_game_telemetry_v1.proto   # telemetry schema
 ```
 
 ## Endpoints
@@ -61,18 +88,18 @@ A wrong lobby code returns 404.
 
 ## Environment variables
 
-| Variable | Default | Note |
-|---|---|---|
-| `PORT` | `8889` | provided automatically by most hosts |
-| `HOST` | `0.0.0.0` | |
-| `LOCAL_PLAYER` | `local` | set to `""` on a server with no game |
-| `GAME_ADDRESS` | `127.0.0.1:2942` | |
-| `PROTO_PATH` | `proto/sc_game_telemetry_v1.proto` | |
-| `LOBBY_CODE` | `123456` | the single lobby's code, set your own online |
-| `BROADCAST_INTERVAL_MS` | `100` | |
-| `FIXTURES_DIR` | *(empty)* | offline dev: folder of fixtures to replay, empty = disabled |
-| `FIXTURE_INTERVAL_MS` | `500` | delay between replayed frames |
-| `SILENCE_TIMEOUT_MS` | `3000` | a player with no snapshot for this long is shown as disconnected (players send 2 per second) |
+| Variable                | Default                            | Note                                                                                         |
+| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PORT`                  | `8889`                             | provided automatically by most hosts                                                         |
+| `HOST`                  | `0.0.0.0`                          |                                                                                              |
+| `LOCAL_PLAYER`          | `local`                            | set to `""` on a server with no game                                                         |
+| `GAME_ADDRESS`          | `127.0.0.1:2942`                   |                                                                                              |
+| `PROTO_PATH`            | `proto/sc_game_telemetry_v1.proto` |                                                                                              |
+| `LOBBY_CODE`            | `123456`                           | the single lobby's code, set your own online                                                 |
+| `BROADCAST_INTERVAL_MS` | `100`                              |                                                                                              |
+| `FIXTURES_DIR`          | *(empty)*                          | offline dev: folder of fixtures to replay, empty = disabled                                  |
+| `FIXTURE_INTERVAL_MS`   | `500`                              | delay between replayed frames                                                                |
+| `SILENCE_TIMEOUT_MS`    | `3000`                             | a player with no snapshot for this long is shown as disconnected (players send 2 per second) |
 
 ## Sending your stream (friend side, in PowerShell)
 
@@ -102,14 +129,10 @@ while ($true) {
 
 grpcurl reads the game; the block rebuilds each JSON object (grpcurl ends each one with a `}` line) and POSTs at most one snapshot every 500 ms, so 2 short requests per second. Short requests are required: hosts like Render buffer a request body until it ends, so an endless `curl -T -` upload never reached the server. The block loops forever: when the game is closed (or not started yet), grpcurl fails and it tries again 5 seconds later. Ctrl+C to stop.
 
-Test without Windows or the game (macOS/Linux), replaying a fixture:
-
-```
-while true; do curl -sS --data-binary @fixtures/grpc-logs-m80-pilot.txt https://your-app.example.com/lobby/123456/snapshot/test; sleep 0.5; done
-```
+To test without Windows or the game, replay a fixture with curl instead (see [Local development](#local-development)).
 
 ## Disconnections
 
 - A player who sends nothing for `SILENCE_TIMEOUT_MS` (game closed or frozen, PowerShell stopped, dead connection) is shown as disconnected and their data is cleared. There is no "end of stream" signal anymore.
-- Known gap: two friends using the same nickname overwrite each other.
+- Known gap: two players using the same nickname overwrite each other.
 - Browsers drop the displayed data when they lose the server and reconnect on their own. The server sends an `event: ping` every 5 s, and the page reconnects after 12 s without any message: a proxy (Vite's dev proxy, the host's) can keep the browser side open after the Node server died.
