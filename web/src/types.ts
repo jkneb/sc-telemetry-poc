@@ -1,4 +1,4 @@
-// Mirrors PlayerHub.snapshot() in src/players.ts, as sent on GET /events
+// Mirrors PlayerHub.snapshot() in src/players.ts, as sent on GET /lobby/:code/events
 export interface Player {
   name: string;
   source: "local" | "remote" | "fixture";

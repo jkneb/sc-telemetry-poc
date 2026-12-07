@@ -19,10 +19,11 @@ export const config = {
     path.join(root, "proto", "sc_game_telemetry_v1.proto"),
   reconnectDelayMs: 2000,
   // A player sending no frame for this long is shown as disconnected
-  silenceTimeoutMs: Number(process.env.SILENCE_TIMEOUT_MS ?? 10_000),
+  silenceTimeoutMs: Number(process.env.SILENCE_TIMEOUT_MS ?? 3_000),
 
-  // Shared secret friends must send to push their stream. Empty = no check (LAN only!)
-  ingestToken: process.env.INGEST_TOKEN ?? "",
+  // The single lobby for now: everyone streams to and watches /lobby/<code>.
+  // Knowing the code is the only access check, so set your own LOBBY_CODE online.
+  lobbyCode: process.env.LOBBY_CODE ?? "123456",
 
   // Offline development: replay recorded frames from this folder (relative to the repo root).
   // Empty = disabled. See `npm run dev:fixtures`.

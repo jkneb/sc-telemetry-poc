@@ -18,7 +18,7 @@ export function startFixtureReplay(hub: PlayerHub, dir: string, intervalMs: numb
     .sort()
     .map((file) => {
       const frames: Frame[] = [];
-      // Same splitter as the ingest route, since fixtures are raw grpcurl output
+      // Fixtures are raw grpcurl output: concatenated, pretty-printed JSON objects
       const splitter = new JsonObjectSplitter((value) => {
         if (value && typeof value === "object") frames.push(value as Frame);
       });

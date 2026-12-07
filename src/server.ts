@@ -4,12 +4,12 @@ import express from "express";
 import { config } from "./config.js";
 import { PlayerHub } from "./players.js";
 import { TelemetryClient } from "./telemetry.js";
-import { ingestRouter } from "./ingest.js";
-import { eventsRouter } from "./events.js";
+import { lobbyRouter } from "./lobby.js";
 import { startFixtureReplay } from "./fixtures.js";
 
 const hub = new PlayerHub();
-const expireTimer = setInterval(() => hub.expireSilent(config.silenceTimeoutMs), 1000);
+// Checked often so a silent player shows offline close to SILENCE_TIMEOUT_MS, not up to 1 s later
+const expireTimer = setInterval(() => hub.expireSilent(config.silenceTimeoutMs), 250);
 
 // Local game, if this machine runs one
 let telemetry: TelemetryClient | null = null;
@@ -30,30 +30,27 @@ const stopFixtures = config.fixturesDir
 
 const app = express();
 app.use(express.static(config.publicDir));
-app.use(ingestRouter(hub, config.ingestToken));
-app.use(eventsRouter(hub, config.broadcastIntervalMs));
+app.use("/lobby/:code", lobbyRouter(hub, config.lobbyCode, config.publicDir, config.broadcastIntervalMs));
 
-// Plain HTTP endpoints, handy for debugging from any device
+// Host health check. Says nothing about players: that needs the lobby code
 app.get("/api/health", (_req, res) => {
-  const players = Object.values(hub.snapshot()).map(({ state, ...meta }) => meta);
-  res.json({ ok: true, players });
-});
-app.get("/api/telemetry", (_req, res) => {
-  res.json(hub.snapshot());
+  res.json({ ok: true });
 });
 
 const server = http.createServer(app);
-// Ingest uploads and SSE streams last as long as the session: disable Node's default request timeout
+// SSE streams last as long as the session: disable Node's default request timeout
 server.requestTimeout = 0;
 
 server.listen(config.port, config.host, () => {
   console.log(`Local player: ${config.localPlayer || "(disabled)"}`);
   if (config.fixturesDir) console.log(`Fixtures: replaying ${config.fixturesDir}`);
-  console.log(`Ingest token: ${config.ingestToken ? "set" : "NOT SET (anyone can push data)"}`);
-  console.log(`Local:   http://localhost:${config.port}`);
+  console.log(`Lobby:   ${config.lobbyCode}`);
+  console.log(`Local:   http://localhost:${config.port}/lobby/${config.lobbyCode}`);
   for (const addrs of Object.values(os.networkInterfaces())) {
     for (const a of addrs ?? []) {
-      if (a.family === "IPv4" && !a.internal) console.log(`Network: http://${a.address}:${config.port}`);
+      if (a.family === "IPv4" && !a.internal) {
+        console.log(`Network: http://${a.address}:${config.port}/lobby/${config.lobbyCode}`);
+      }
     }
   }
   telemetry?.start();

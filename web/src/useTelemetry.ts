@@ -6,8 +6,8 @@ const RECONNECT_DELAY_MS = 2_000;
 // the browser was not told (backend killed behind a proxy, sleeping tablet, network switch).
 const SILENCE_TIMEOUT_MS = 12_000;
 
-/** Subscribes to the SSE stream. Each snapshot replaces the previous one, never merged. */
-export function useTelemetry() {
+/** Subscribes to a lobby's SSE stream. Each snapshot replaces the previous one, never merged. */
+export function useTelemetry(lobby: string) {
   const [players, setPlayers] = useState<Snapshot>({});
   const [online, setOnline] = useState(false);
 
@@ -39,7 +39,7 @@ export function useTelemetry() {
     };
 
     const connect = () => {
-      events = new EventSource("/events");
+      events = new EventSource(`/lobby/${lobby}/events`);
       events.addEventListener("open", () => {
         setOnline(true);
         alive();
@@ -61,7 +61,7 @@ export function useTelemetry() {
       clearTimeout(silenceTimer);
       events?.close();
     };
-  }, []);
+  }, [lobby]);
 
   return { players, online };
 }

@@ -13,8 +13,9 @@ export default defineConfig({
   },
   server: {
     // `npm run dev:web` with hot reload: forward data requests to the Node server
+    // (the /lobby/<code> page itself is served by Vite)
     proxy: {
-      "/events": backend,
+      "^/lobby/[^/]+/(events|snapshot|api)": backend,
       "/api": backend,
     },
   },

@@ -1,8 +1,16 @@
 import { useTelemetry } from "./useTelemetry";
 import type { Player } from "./types";
 
+// The page is served at /lobby/<code>; the code picks which SSE stream to follow
+const lobby = window.location.pathname.match(/^\/lobby\/([^/]+)/)?.[1];
+
 export function App() {
-  const { players, online } = useTelemetry();
+  if (!lobby) return <p className="empty">Open /lobby/&lt;code&gt; to join a lobby.</p>;
+  return <Lobby code={lobby} />;
+}
+
+function Lobby({ code }: { code: string }) {
+  const { players, online } = useTelemetry(code);
   const list = Object.values(players);
   const connected = list.filter((p) => p.connected).length;
 
@@ -11,7 +19,7 @@ export function App() {
       <header className="bar">
         <span className="indicator">
           <span className={online ? "dot on" : "dot"} />
-          Server
+          Lobby {code}
         </span>
         <span className="stats">
           {connected}/{list.length} player(s) online
