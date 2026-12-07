@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 
 export type Frame = Record<string, unknown>;
-export type PlayerSource = "local" | "remote" | "fixture";
+export type PlayerSource = "remote" | "fixture";
 
 export interface Player {
   name: string;
@@ -18,7 +18,7 @@ interface HubEvents {
 }
 
 /**
- * In-memory registry of every player streaming telemetry, local or remote.
+ * In-memory registry of every player streaming telemetry (remote players and fixtures).
  * Emits "change" whenever any player's data or status changes.
  */
 export class PlayerHub extends EventEmitter<HubEvents> {

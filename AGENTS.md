@@ -29,10 +29,10 @@ Personal POC: relay Star Citizen's live telemetry to browsers (tablet, phone, an
 ## Architecture
 
 ```
-Local game ──gRPC 127.0.0.1:2942─────────────────────────────────────────┐
-                                                                         ├──> Node (Express) ──SSE GET /lobby/:code/events──> browsers
-Friends    ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s ─┘
+Players ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s──> Node (Express) ──SSE GET /lobby/:code/events──> browsers
 ```
+
+- **No direct gRPC from the server, for now**: the server used to connect to a game on its own machine (`LOCAL_PLAYER`, `src/telemetry.ts`); removed 2026-12-07 because the pasted PowerShell block now sends every player's stream, the host included. The PowerShell block is a POC stopgap, not the long-term solution: the planned Windows client will read the game directly over gRPC again (same approach as the removed `src/telemetry.ts`, see `git log -- src/telemetry.ts`, with `keepCase: false` to match grpcurl's camelCase) and POST snapshots to `/lobby/<code>/snapshot/<nickname>`.
 
 - **Lobby**: everything lives under `/lobby/:code` (page, SSE, snapshot upload, JSON). For now a single hard-coded lobby, a short code from `LOBBY_CODE` (e.g. 6 characters); any other code is a 404. Knowing the code is the only access check (no token). Long term: several lobbies (one `PlayerHub` per code) and a Windows client installed by players.
 
@@ -40,8 +40,7 @@ Friends    ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s ─�
 - **Friends' input**: nothing is installed on their side except grpcurl. Each friend pastes a PowerShell block (in README; PowerShell ships with Windows): grpcurl's output is split into JSON objects (each ends with a `}` line) and the latest snapshot is POSTed to `/lobby/<code>/snapshot/<nickname>` at most every 500 ms (2 req/s, Julien's choice). It loops to retry 5 s after the game closes. No `.bat`, no executable, no agent to install (an installed Windows client is planned later, it will use the same route).
 - **No endless upload**: the former `grpcurl | curl -T -` PUT never reached Node on Render, whose proxy buffers a request body until it ends (verified 2026-12-07; Fly.io also buffers ~10 MB). Keep player uploads as short, complete requests.
 - `json-stream.ts` (splits grpcurl's concatenated output by counting braces) is still used to read fixtures.
-- **Both sources go through `PlayerHub.pushFrame`**: any fix to the state belongs there.
-- The local gRPC client uses `keepCase: false` to get the same field names (camelCase) as grpcurl's output.
+- **Remote players and fixtures both go through `PlayerHub.pushFrame`**: any fix to the state belongs there.
 - In-memory state only, no database.
 - **Disconnections**: a player is connected from their first snapshot until they stay silent for `SILENCE_TIMEOUT_MS` (`PlayerHub.expireSilent`), the only disconnect signal for remote players; then their state is cleared.
 - **Known gap**: two players with the same nickname overwrite each other. A system to prevent it is wanted later.
@@ -53,7 +52,6 @@ Friends    ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s ─�
 src/
   config.ts       settings, env vars
   players.ts      PlayerHub: players and their latest snapshot
-  telemetry.ts    gRPC client for the local game, auto-reconnect
   lobby.ts        /lobby/:code router: code check, page, mounts snapshot + events, JSON state
   snapshot.ts     POST /lobby/:code/snapshot/:player, one full snapshot per request
   json-stream.ts  splits grpcurl's concatenated JSON output
@@ -67,9 +65,9 @@ web/                React + Vite front end, built to web/dist (served by Express
   src/types.ts      mirrors PlayerHub.snapshot()
 vite.config.ts      root web/, dev proxy for /lobby/<code>/{events,snapshot,api} and /api to the Node server
 proto/
-  sc_game_telemetry_v1.proto      telemetry schema, see above
+  sc_game_telemetry_v1.proto      telemetry schema for players' grpcurl, see above
 fixtures/           recorded grpcurl output (M80 pilot, Ironclad Assault pilot, its ventral turret gunner)
-.env.fixtures       env for `npm run dev:fixtures` (LOCAL_PLAYER="", FIXTURES_DIR=fixtures)
+.env.fixtures       env for `npm run dev:fixtures` (FIXTURES_DIR=fixtures)
 ```
 
 Offline dev: `npm run dev:fixtures` + `npm run dev:web`, no game needed. Fixture mode is opt-in and off in production (`FIXTURES_DIR` unset).
@@ -82,7 +80,7 @@ The front end renders straight from the latest snapshot, so a block missing from
 - **Not Vercel or Netlify**: serverless model, limited execution time, no shared in-memory state.
 - **Not Heroku**: paid, and in maintenance-only mode since February 2026.
 - No port opening on the owner's home router.
-- Variables to set online: `LOCAL_PLAYER=""` (no game on the server) and `LOBBY_CODE=<code>` (the default `123456` is in the public code). `PORT` is provided by the host. Build command: `npm ci --include=dev && npm run build`. Start command: `npm start`.
+- Variable to set online: `LOBBY_CODE=<code>` (the default `123456` is in the public code). `PORT` is provided by the host. Build command: `npm ci --include=dev && npm run build`. Start command: `npm start`.
 - `server.requestTimeout = 0` is required: SSE streams last a whole session.
 - Deployed on Render Free (Frankfurt). Build: `npm ci --include=dev && npm run build` (tsx and vite are devDependencies), env `NODE_VERSION=22`.
 
@@ -98,4 +96,5 @@ The front end renders straight from the latest snapshot, so a block missing from
 
 - ~~Test the real `grpcurl | PowerShell` chain on Windows against Render.~~
 - Prevent two players from using the same nickname in a lobby.
+- Windows client for players, replacing the PowerShell block: reads the game directly over gRPC (bring back the approach of the removed `src/telemetry.ts`, see `git log -- src/telemetry.ts`) and POSTs snapshots to the lobby.
 - Replace the raw JSON panels with real React components (speed, health, shields).

@@ -3,10 +3,10 @@
 Relays Star Citizen's gRPC telemetry to browsers as Server-Sent Events. Flow is one-way, nothing is ever sent back to the game.
 
 ```
-Local game ──gRPC (127.0.0.1:2942)───────────────────────────────────┐
-                                                                     ├──> Node (Express) ──SSE /lobby/<code>/events──> browsers
-Players    ──grpcurl | PowerShell, POST /lobby/<code>/snapshot/x 2/s ─┘
+Players ──grpcurl | PowerShell, POST /lobby/<code>/snapshot/x 2/s──> Node (Express) ──SSE /lobby/<code>/events──> browsers
 ```
+
+The server never talks to a game itself: every player, including whoever hosts the server, sends their own stream with the PowerShell block below.
 
 Everything happens in a lobby, identified by a short code (e.g. 6 characters). There is a single hard-coded lobby for now (`LOBBY_CODE`); knowing the code is the only access check.
 
@@ -16,7 +16,7 @@ Everything happens in a lobby, identified by a short code (e.g. 6 characters). T
 npm install
 ```
 
-The schema `proto/sc_game_telemetry_v1.proto` is included in the repo (only used if a game runs on the same machine).
+The schema `proto/sc_game_telemetry_v1.proto` is included in the repo: players need it next to grpcurl (see the PowerShell block below). The server itself does not use it.
 
 ## Running
 
@@ -62,7 +62,6 @@ while true; do curl -sS --data-binary @fixtures/grpc-logs-m80-pilot.txt http://l
 src/
   config.ts       # settings (env vars)
   players.ts      # in-memory registry of players and their latest snapshot
-  telemetry.ts    # gRPC client for the local game, auto-reconnect
   lobby.ts        # /lobby/:code routes, checks the lobby code
   snapshot.ts     # POST /lobby/:code/snapshot/:player, one snapshot per request from players
   json-stream.ts  # splits grpcurl's concatenated JSON output
@@ -72,7 +71,7 @@ src/
 web/              # React + Vite front end (built to web/dist)
 fixtures/         # recorded grpcurl output, for offline dev
 proto/
-  sc_game_telemetry_v1.proto   # telemetry schema
+  sc_game_telemetry_v1.proto   # telemetry schema, used by players' grpcurl
 ```
 
 ## Endpoints
@@ -92,9 +91,6 @@ A wrong lobby code returns 404.
 | ----------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
 | `PORT`                  | `8889`                             | provided automatically by most hosts                                                         |
 | `HOST`                  | `0.0.0.0`                          |                                                                                              |
-| `LOCAL_PLAYER`          | `local`                            | set to `""` on a server with no game                                                         |
-| `GAME_ADDRESS`          | `127.0.0.1:2942`                   |                                                                                              |
-| `PROTO_PATH`            | `proto/sc_game_telemetry_v1.proto` |                                                                                              |
 | `LOBBY_CODE`            | `123456`                           | the single lobby's code, set your own online                                                 |
 | `BROADCAST_INTERVAL_MS` | `100`                              |                                                                                              |
 | `FIXTURES_DIR`          | *(empty)*                          | offline dev: folder of fixtures to replay, empty = disabled                                  |
