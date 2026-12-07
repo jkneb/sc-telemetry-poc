@@ -29,22 +29,22 @@ Personal POC: relay Star Citizen's live telemetry to browsers (tablet, phone, an
 ## Architecture
 
 ```
-Local game ──gRPC 127.0.0.1:2942──────────────┐
-                                              ├──> Node (Express) ──SSE GET /events──> browsers
-Friends    ──grpcurl | curl PUT /ingest/:name─┘
+Local game ──gRPC 127.0.0.1:2942─────────────────────────────────────────┐
+                                                                         ├──> Node (Express) ──SSE GET /lobby/:code/events──> browsers
+Friends    ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s ─┘
 ```
 
+- **Lobby**: everything lives under `/lobby/:code` (page, SSE, snapshot upload, JSON). For now a single hard-coded lobby, a short code from `LOBBY_CODE` (e.g. 6 characters); any other code is a 404. Knowing the code is the only access check (no token). Long term: several lobbies (one `PlayerHub` per code) and a Windows client installed by players.
+
 - **Output over SSE, not WebSocket**: the flow is one-way, SSE is simpler and stays plain HTTP. Do not reintroduce WebSocket.
-- **Friends' input**: each friend runs one command in `cmd`, nothing is installed on their side except grpcurl. No `.bat` script, no executable, no agent to install.
-  ```
-  grpcurl -plaintext -import-path . -proto sc_game_telemetry_v1.proto 127.0.0.1:2942 sc.game.telemetry.v1.GameTelemetryService/TelemetryStream | curl.exe -sS -T - -H "Authorization: Bearer <TOKEN>" https://<app>/ingest/<nickname>
-  ```
-  The real command wraps it in `for /l %i in (0,0,1) do @(... & timeout /t 5 /nobreak >nul)` so it retries after the game is closed and restarted (see README).
-  grpcurl prints indented JSON objects one after another; `json-stream.ts` splits them by counting braces.
+- **Friends' input**: nothing is installed on their side except grpcurl. Each friend pastes a PowerShell block (in README; PowerShell ships with Windows): grpcurl's output is split into JSON objects (each ends with a `}` line) and the latest snapshot is POSTed to `/lobby/<code>/snapshot/<nickname>` at most every 500 ms (2 req/s, Julien's choice). It loops to retry 5 s after the game closes. No `.bat`, no executable, no agent to install (an installed Windows client is planned later, it will use the same route).
+- **No endless upload**: the former `grpcurl | curl -T -` PUT never reached Node on Render, whose proxy buffers a request body until it ends (verified 2026-12-07; Fly.io also buffers ~10 MB). Keep player uploads as short, complete requests.
+- `json-stream.ts` (splits grpcurl's concatenated output by counting braces) is still used to read fixtures.
 - **Both sources go through `PlayerHub.pushFrame`**: any fix to the state belongs there.
 - The local gRPC client uses `keepCase: false` to get the same field names (camelCase) as grpcurl's output.
 - In-memory state only, no database.
-- **Disconnections**: a player is connected from their first frame until their stream ends or stays silent for `SILENCE_TIMEOUT_MS` (`PlayerHub.expireSilent`); then their state is cleared. A friend's new upload replaces a silent previous one with the same name.
+- **Disconnections**: a player is connected from their first snapshot until they stay silent for `SILENCE_TIMEOUT_MS` (`PlayerHub.expireSilent`), the only disconnect signal for remote players; then their state is cleared.
+- **Known gap**: two players with the same nickname overwrite each other. A system to prevent it is wanted later.
 - **Browser side**: `useTelemetry` clears the data when the server is lost and recreates the `EventSource` itself: the browser stops retrying after an error response (500 from the Vite proxy, 502 from a host), and a proxy can keep the stream open after Node died. The server sends `event: ping` every 5 s (a real event, `: comments` are invisible to JS), the page reconnects after 12 s of silence.
 
 ## Structure
@@ -54,17 +54,18 @@ src/
   config.ts       settings, env vars
   players.ts      PlayerHub: players and their latest snapshot
   telemetry.ts    gRPC client for the local game, auto-reconnect
-  ingest.ts       PUT/POST /ingest/:player, streaming upload, token check
+  lobby.ts        /lobby/:code router: code check, page, mounts snapshot + events, JSON state
+  snapshot.ts     POST /lobby/:code/snapshot/:player, one full snapshot per request
   json-stream.ts  splits grpcurl's concatenated JSON output
-  events.ts       GET /events, throttled SSE broadcast + heartbeat
+  events.ts       GET /lobby/:code/events, throttled SSE broadcast + heartbeat
   fixtures.ts     offline dev: replays fixtures/*.txt as "Player 1", "Player 2"... through PlayerHub.pushFrame (source "fixture"). Never derive a name or role from file names: identity and seat must be inferred from stream data only
   server.ts       Express app, wiring
 web/                React + Vite front end, built to web/dist (served by Express)
   index.html
-  src/App.tsx       one section per player, one panel per block (raw JSON for now)
-  src/useTelemetry.ts  EventSource on /events, snapshot replaced on every message
+  src/App.tsx       reads the lobby code from the URL, one section per player, one panel per block (raw JSON for now)
+  src/useTelemetry.ts  EventSource on /lobby/<code>/events, snapshot replaced on every message
   src/types.ts      mirrors PlayerHub.snapshot()
-vite.config.ts      root web/, dev proxy for /events and /api to the Node server
+vite.config.ts      root web/, dev proxy for /lobby/<code>/{events,snapshot,api} and /api to the Node server
 proto/
   sc_game_telemetry_v1.proto      telemetry schema, see above
 fixtures/           recorded grpcurl output (M80 pilot, Ironclad Assault pilot, its ventral turret gunner)
@@ -81,8 +82,9 @@ The front end renders straight from the latest snapshot, so a block missing from
 - **Not Vercel or Netlify**: serverless model, limited execution time, no shared in-memory state.
 - **Not Heroku**: paid, and in maintenance-only mode since February 2026.
 - No port opening on the owner's home router.
-- Variables to set online: `LOCAL_PLAYER=""` (no game on the server) and `INGEST_TOKEN=<secret>`. `PORT` is provided by the host. Build command: `npm install && npm run build`. Start command: `npm start`.
-- `server.requestTimeout = 0` is required: friends' uploads and SSE streams last a whole session.
+- Variables to set online: `LOCAL_PLAYER=""` (no game on the server) and `LOBBY_CODE=<code>` (the default `123456` is in the public code). `PORT` is provided by the host. Build command: `npm ci --include=dev && npm run build`. Start command: `npm start`.
+- `server.requestTimeout = 0` is required: SSE streams last a whole session.
+- Deployed on Render Free (Frankfurt). Build: `npm ci --include=dev && npm run build` (tsx and vite are devDependencies), env `NODE_VERSION=22`.
 
 ## Conventions
 
@@ -94,6 +96,6 @@ The front end renders straight from the latest snapshot, so a block missing from
 
 ## To do
 
-- Pick a host and deploy.
-- Test the real `grpcurl | curl.exe` chain on Windows against the chosen host (some proxies buffer or cut long uploads).
+- Test the real `grpcurl | PowerShell` chain on Windows against Render.
+- Prevent two players from using the same nickname in a lobby.
 - Replace the raw JSON panels with real React components (speed, health, shields).

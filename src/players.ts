@@ -81,10 +81,6 @@ export class PlayerHub extends EventEmitter<HubEvents> {
     }
   }
 
-  isStreaming(name: string): boolean {
-    return this.players.get(name)?.connected ?? false;
-  }
-
   // ageMs is computed server-side so viewers don't depend on their own clock
   snapshot(): Record<string, Player & { ageMs: number | null }> {
     const now = Date.now();

@@ -4,7 +4,7 @@ import type { PlayerHub } from "./players.js";
 const HEARTBEAT_MS = 5_000; // the front end treats ~2 missed heartbeats as a dead connection
 
 /**
- * Server-Sent Events endpoint: GET /events
+ * Server-Sent Events endpoint: GET /lobby/:code/events (mounted under the lobby router)
  * Pushes every player's telemetry to viewers. One-way only (server -> browser).
  * Updates are throttled: at most one snapshot per interval, only when something changed.
  */
