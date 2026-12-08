@@ -1,6 +1,8 @@
 import { AvatarStack, Avatar } from "../components";
 import { enumLabel, seatLabel, shipLabel } from "../format";
 import type { Fleet } from "../model/fleet";
+import type { ActorFrame } from "../types";
+import { Vitals } from "./Vitals";
 
 import "./PlayersMenu.scss";
 
@@ -8,6 +10,7 @@ interface Entry {
   name: string;
   detail: string;
   connected: boolean;
+  vitals?: ActorFrame["vitals"];
 }
 
 interface PlayersMenuProps {
@@ -25,11 +28,17 @@ export function PlayersMenu({ fleet, connected, total }: PlayersMenuProps) {
       name: member.player.name,
       detail: `${shipLabel(ship.className).model} · ${seatLabel(member.seatName, ship.className)}`,
       connected: true,
+      vitals: member.vitals,
     })),
   );
   const notInShip: Entry[] = fleet.standby
     .filter((p) => p.connected)
-    .map((p) => ({ name: p.name, detail: enumLabel(p.state.actor?.state?.locomotion), connected: true }));
+    .map((p) => ({
+      name: p.name,
+      detail: enumLabel(p.state.actor?.state?.locomotion),
+      connected: true,
+      vitals: p.state.actor?.vitals,
+    }));
   const offline: Entry[] = fleet.standby
     .filter((p) => !p.connected)
     .map((p) => ({ name: p.name, detail: p.error ?? "offline", connected: false }));
@@ -68,6 +77,7 @@ function Group({ title, entries }: { title: string; entries: Entry[] }) {
             <span className="players-menu__who">
               <span className="players-menu__name">{entry.name}</span>
               <span className="players-menu__detail">{entry.detail}</span>
+              {entry.vitals && <Vitals vitals={entry.vitals} size="sm" />}
             </span>
           </li>
         ))}

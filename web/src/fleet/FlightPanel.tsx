@@ -1,5 +1,5 @@
 import { Badge, Card, Meter, Stat } from "../components";
-import { enumLabel, fixed } from "../format";
+import { distance, enumLabel, fixed } from "../format";
 import type { Availability, VehicleState } from "../types";
 
 import "./FlightPanel.scss";
@@ -29,7 +29,7 @@ export function FlightPanel({ flight }: { flight: Flight }) {
               <Stat label="Vertical" value={fixed(inst.verticalSpeedIndicator)} unit="m/s" />
             )}
             {inst?.radarAltitude !== undefined && (
-              <Stat label="Radar alt" value={fixed(inst.radarAltitude)} unit="m" />
+              <Stat label="Radar alt" {...distance(inst.radarAltitude)} />
             )}
             {inst?.heading !== undefined && <Stat label="Heading" value={fixed(inst.heading)} unit="°" />}
             {inst?.gMeter && <Stat label="G" value={fixed(inst.gMeter.current, 1)} unit="g" />}

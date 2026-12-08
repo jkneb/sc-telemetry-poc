@@ -14,6 +14,9 @@
     font-size: 18px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    // A value too long for its column is cut with "…" instead of running over the next stat
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .stat__unit {

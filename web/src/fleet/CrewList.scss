@@ -52,33 +52,4 @@
     font-size: 12px;
     color: var(--color-muted);
   }
-
-  .crew__vitals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-50) var(--space-150);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .crew__vital {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-50);
-    white-space: nowrap;
-  }
-
-  .crew__vital .icon {
-    color: var(--color-muted);
-  }
-
-  .crew__vital--warning,
-  .crew__vital--warning .icon {
-    color: var(--color-warning);
-  }
-
-  .crew__vital--error,
-  .crew__vital--error .icon {
-    color: var(--color-error);
-  }
 }

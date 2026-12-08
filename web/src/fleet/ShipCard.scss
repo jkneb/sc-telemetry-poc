@@ -1,6 +1,7 @@
 @layer components {
   .ship {
     gap: var(--space-200);
+    max-width: 1300px;
     padding: var(--space-200);
   }
 
