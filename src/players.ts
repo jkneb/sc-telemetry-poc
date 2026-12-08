@@ -76,7 +76,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
     const now = Date.now();
     for (const player of this.players.values()) {
       if (player.connected && player.lastSeen !== null && now - player.lastSeen > timeoutMs) {
-        this.setStatus(player.name, player.source, false, `No data for ${Math.round(timeoutMs / 1000)} s`);
+        this.setStatus(player.name, player.source, false, `Offline`);
       }
     }
   }

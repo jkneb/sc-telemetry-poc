@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTelemetry } from "./useTelemetry";
+import { Header } from "./components";
 import type { ActorFrame, Availability, Gauge, Player, VehicleState, WeaponsFrame } from "./types";
 
 // The page is served at /lobby/<code>; the code picks which SSE stream to follow
@@ -17,15 +18,7 @@ function Lobby({ code }: { code: string }) {
 
   return (
     <>
-      <header className="bar">
-        <span className="indicator">
-          <span className={online ? "dot on" : "dot"} />
-          Lobby {code}
-        </span>
-        <span className="stats">
-          {connected}/{list.length} player(s) online
-        </span>
-      </header>
+      <Header code={code} online={online} connected={connected} total={list.length} />
 
       <main>
         {list.length === 0 && <p className="empty">No players yet…</p>}

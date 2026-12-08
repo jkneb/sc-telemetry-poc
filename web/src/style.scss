@@ -1,0 +1,170 @@
+@use "reset";
+@layer reset, base, components;
+
+@layer base {
+  :root {
+    /* Neutrals: all derived from this one, its hue and chroma tint the whole UI */
+    --color-neutral: oklch(61% 0.03 255);
+    --color-background: oklch(from var(--color-neutral) 16.5% calc(c * 0.25) h);
+    --color-surface: oklch(from var(--color-neutral) 21.5% calc(c * 0.45) h);
+    --color-border: oklch(from var(--color-neutral) 30% calc(c * 0.65) h);
+    --color-muted: var(--color-neutral);
+    --color-text: oklch(from var(--color-neutral) 91% calc(c * 0.8) h);
+
+    /* Status */
+    --color-success: oklch(75% 0.18 153);
+    --color-error: oklch(65% 0.175 29);
+
+    --space-50: 4px;
+    --space-100: 8px;
+    --space-150: 12px;
+    --space-200: 16px;
+    --space-250: 20px;
+    --space-300: 24px;
+    --space-400: 32px;
+    --space-500: 40px;
+    --space-600: 48px;
+    --space-700: 56px;
+    --space-800: 64px;
+    --space-900: 72px;
+    --space-1000: 80px;
+
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font:
+      14px/1.4 ui-monospace,
+      Menlo,
+      Consolas,
+      monospace;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-300);
+    padding: var(--space-200);
+  }
+}
+
+// To be moved to one file per component
+@layer components {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: var(--space-200);
+    align-items: center;
+    padding: var(--space-150) var(--space-200);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-right: var(--space-100);
+    border-radius: 50%;
+    background: var(--color-error);
+  }
+
+  .dot.on {
+    background: var(--color-success);
+  }
+
+  .stats {
+    margin-left: auto;
+    color: var(--color-muted);
+  }
+
+  .empty {
+    color: var(--color-muted);
+  }
+
+  .error {
+    color: var(--color-error);
+    margin: 0 0 var(--space-150);
+  }
+
+  .player-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+    margin-bottom: var(--space-150);
+  }
+
+  .player-name {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .tag {
+    padding: 1px var(--space-100);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  .blocks {
+    flex-wrap: wrap;
+    display: flex;
+    gap: var(--space-150);
+  }
+
+  .block {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex: 1 1 220px;
+  }
+
+  .block h2 {
+    margin: 0;
+    padding: var(--space-100) var(--space-150);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .block h3 {
+    margin: 0;
+    padding: var(--space-100) var(--space-150) 0;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--color-muted);
+  }
+
+  .block dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-50) var(--space-150);
+    margin: 0;
+    padding: var(--space-150);
+  }
+
+  .block dt {
+    color: var(--color-muted);
+  }
+
+  .block dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  /* Long labels (weapon names), short values (status, count) */
+  .block dl.list {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+}
