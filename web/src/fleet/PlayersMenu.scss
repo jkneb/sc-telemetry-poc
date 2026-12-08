@@ -1,0 +1,89 @@
+@layer components {
+  .players-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    padding: var(--space-50) var(--space-100);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    anchor-name: --players-button;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-border);
+    }
+  }
+
+  // Opened in the top layer by the popover API: placed under the header, on the right
+  .players-menu {
+    position: fixed;
+    inset: 60px var(--space-200) auto auto;
+    width: min(320px, calc(100vw - var(--space-400)));
+    max-height: calc(100dvh - 80px);
+    margin: 0;
+    padding: var(--space-150);
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 8px 24px oklch(0% 0 0 / 40%);
+  }
+
+  // Where CSS anchor positioning exists, stick right under the button whatever the header's height
+  @supports (top: anchor(bottom)) {
+    .players-menu {
+      position-anchor: --players-button;
+      top: calc(anchor(bottom) + var(--space-50));
+      right: anchor(right);
+    }
+  }
+
+  .players-menu__group + .players-menu__group {
+    margin-top: var(--space-150);
+    padding-top: var(--space-150);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .players-menu__title {
+    margin-bottom: var(--space-100);
+    font-size: 12px;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .players-menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+    padding: 0;
+    list-style: none;
+  }
+
+  .players-menu__player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+  }
+
+  .players-menu__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .players-menu__name {
+    overflow-wrap: anywhere;
+  }
+
+  .players-menu__detail,
+  .players-menu__empty {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}

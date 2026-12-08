@@ -43,6 +43,10 @@ export interface ActorFrame {
     crewRole?: string;
     seatName?: string;
   };
+  environment?: {
+    externalTemperature?: number;
+    breathableAtmosphere?: boolean;
+  };
 }
 
 export interface Availability {
@@ -53,7 +57,10 @@ export interface Availability {
 export interface VehicleState {
   name?: string;
   className?: string;
+  manufacturer?: string;
   type?: string;
+  // Every subsystem the proto knows; proto3 omits false, so a missing key inside `power` means off
+  power?: Partial<Record<PowerSystem, boolean>>;
   // Scale of health, shield level and fuel is not documented: shown as received
   health?: number;
   shields?: { level?: number };
@@ -61,7 +68,7 @@ export interface VehicleState {
   // Annunciator name (pwr, wpn, shld...) -> ANNUNCIATOR_STATE_*
   annunciators?: Record<string, string>;
   flight?: {
-    state?: { isLanded?: boolean; gear?: string };
+    state?: { isLanded?: boolean; gear?: string; vtol?: string };
     settings?: {
       ifcsCoupled?: Availability;
       ifcsSpeedLimiter?: Availability;
@@ -81,7 +88,19 @@ export interface VehicleState {
   };
 }
 
+export type PowerSystem =
+  | "powerplants"
+  | "engines"
+  | "weapons"
+  | "coolers"
+  | "lifeSupport"
+  | "gravityGenerators"
+  | "sensors"
+  | "shieldGenerators"
+  | "shieldEmitters";
+
 export interface WeaponsFrame {
+  settings?: { gimbalsLocked?: boolean };
   presetName?: string;
   weapons?: { name?: string; isPowered?: boolean; readyToFire?: boolean }[];
   countermeasures?: { type?: string; amount?: number }[];

@@ -13,6 +13,7 @@
 
     /* Status */
     --color-success: oklch(75% 0.18 153);
+    --color-warning: oklch(80% 0.16 75);
     --color-error: oklch(65% 0.175 29);
 
     --space-50: 4px;
@@ -59,112 +60,37 @@
     top: 0;
     z-index: 1;
     display: flex;
-    gap: var(--space-200);
+    flex-wrap: wrap;
+    gap: var(--space-100) var(--space-200);
     align-items: center;
     padding: var(--space-150) var(--space-200);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
   }
 
-  .dot {
-    display: inline-block;
-    flex: none;
-    width: 10px;
-    height: 10px;
-    margin-right: var(--space-100);
-    border-radius: 50%;
-    background: var(--color-error);
+  .indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
   }
 
-  .dot.on {
-    background: var(--color-success);
+  .bar__aside {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    margin-left: auto;
+  }
+
+  .indicator,
+  .stats {
+    white-space: nowrap;
   }
 
   .stats {
-    margin-left: auto;
     color: var(--color-muted);
   }
 
   .empty {
     color: var(--color-muted);
-  }
-
-  .error {
-    color: var(--color-error);
-    margin: 0 0 var(--space-150);
-  }
-
-  .player-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-100);
-    margin-bottom: var(--space-150);
-  }
-
-  .player-name {
-    margin: 0;
-    font-size: 16px;
-  }
-
-  .tag {
-    padding: 1px var(--space-100);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xs);
-    color: var(--color-muted);
-    font-size: 12px;
-  }
-
-  .blocks {
-    flex-wrap: wrap;
-    display: flex;
-    gap: var(--space-150);
-  }
-
-  .block {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    flex: 1 1 220px;
-  }
-
-  .block h2 {
-    margin: 0;
-    padding: var(--space-100) var(--space-150);
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .block h3 {
-    margin: 0;
-    padding: var(--space-100) var(--space-150) 0;
-    font-size: 12px;
-    font-weight: normal;
-    color: var(--color-muted);
-  }
-
-  .block dl {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--space-50) var(--space-150);
-    margin: 0;
-    padding: var(--space-150);
-  }
-
-  .block dt {
-    color: var(--color-muted);
-  }
-
-  .block dd {
-    margin: 0;
-    text-align: right;
-    overflow-wrap: anywhere;
-  }
-
-  /* Long labels (weapon names), short values (status, count) */
-  .block dl.list {
-    grid-template-columns: minmax(0, 1fr) max-content;
   }
 }

@@ -1,0 +1,24 @@
+@layer components {
+  .stat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .stat__label {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .stat__value {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat__unit {
+    margin-left: var(--space-50);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}

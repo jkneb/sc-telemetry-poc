@@ -1,8 +1,39 @@
 @layer components {
   .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-150);
     padding: var(--space-150);
     border-radius: var(--radius-xs);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
+    min-width: 0;
+  }
+
+  .card--inset {
+    background: var(--color-background);
+    border-color: transparent;
+  }
+
+  .card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-100);
+  }
+
+  .card__title {
+    font-size: 12px;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .card__aside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-50);
+    margin-left: auto;
   }
 }

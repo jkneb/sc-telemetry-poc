@@ -1,0 +1,44 @@
+@layer components {
+  .avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    // Lightness and chroma fixed, only the hue changes from one player to another
+    background: oklch(72% 0.17 var(--avatar-hue, 255));
+    color: oklch(22% 0.06 var(--avatar-hue, 255));
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+  }
+
+  .avatar--dimmed {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+
+  .avatar--more {
+    background: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .avatar-stack {
+    display: inline-flex;
+    isolation: isolate;
+  }
+
+  .avatar-stack__item {
+    position: relative;
+    display: flex;
+    border-radius: 50%;
+    // Ring of the header's color to separate overlapping avatars
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+
+  .avatar-stack__item + .avatar-stack__item {
+    margin-left: calc(var(--space-100) * -1);
+  }
+}

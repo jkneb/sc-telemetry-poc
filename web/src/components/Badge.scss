@@ -1,0 +1,53 @@
+@layer components {
+  .badge {
+    --badge-color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    padding: 1px var(--space-100);
+    border: 1px solid oklch(from var(--badge-color) l c h / 45%);
+    border-radius: var(--radius-xs);
+    background: oklch(from var(--badge-color) l c h / 12%);
+    color: var(--badge-color);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .badge--neutral {
+    --badge-color: var(--color-text);
+  }
+
+  .badge--success {
+    --badge-color: var(--color-success);
+  }
+
+  .badge--warning {
+    --badge-color: var(--color-warning);
+  }
+
+  .badge--error {
+    --badge-color: var(--color-error);
+  }
+
+  .badge--off {
+    --badge-color: var(--color-muted);
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .badge--blink {
+    animation: badge-blink 1s steps(2, jump-none) infinite;
+  }
+
+  @keyframes badge-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge--blink {
+      animation: none;
+      outline: 1px solid var(--badge-color);
+    }
+  }
+}

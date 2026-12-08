@@ -1,0 +1,12 @@
+@layer components {
+  .systems {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-100);
+  }
+
+  // Roughly square tiles
+  .systems .tile {
+    min-height: 88px;
+  }
+}
