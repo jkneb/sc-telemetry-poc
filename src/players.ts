@@ -20,8 +20,10 @@ export type GameEventType = (typeof GAME_EVENTS)[number];
 /**
  * Whether the player's character is up, derived from events because no telemetry field says it.
  * It sticks until the event that ends it: downed -> dead or respawn, dead -> respawn.
- * The game sends no "revived" event (proto as of 5.0): a downed player who gets revived stays
- * "downed" until their next spawn, respawn or death.
+ * Events alone are not enough in game (2026-12-11: no DEAD after DOWNED, no RESPAWN seen), so
+ * health is a fallback: a downed or dead character has 0 health, so once it has been seen at 0,
+ * any health above 0 means they were revived (even partly healed) or respawned. The game has no
+ * "revived" event.
  */
 export type Condition = "alive" | "downed" | "dead";
 
@@ -47,6 +49,7 @@ export interface Player {
   state: Frame; // latest full snapshot: top-level blocks (vehicle, actor...)
   condition: Condition;
   conditionSince: number | null; // ms since epoch, null until an event changed it
+  healthWasZero: boolean; // health seen at 0 since the condition last changed, see Condition
   lastEvent: GameEventRecord | null;
 }
 
@@ -74,6 +77,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
         state: {},
         condition: "alive",
         conditionSince: null,
+        healthWasZero: false,
         lastEvent: null,
       };
       this.players.set(name, player);
@@ -103,12 +107,34 @@ export class PlayerHub extends EventEmitter<HubEvents> {
       player.lastEvent = { type, at: now };
       const condition = CONDITION_AFTER[type];
       if (condition && condition !== player.condition) {
-        player.condition = condition;
-        player.conditionSince = now;
+        this.setCondition(player, condition, now);
       }
       console.log(`[event] ${name}: ${type}`);
     }
+    this.applyHealth(player, frame, now);
     this.emit("change");
+  }
+
+  private setCondition(player: Player, condition: Condition, now: number | null): void {
+    player.condition = condition;
+    player.conditionSince = now;
+    player.healthWasZero = false;
+  }
+
+  // Back to "alive" when health goes above 0 after having been at 0 while downed or dead.
+  // Requiring 0 first avoids clearing the badge on a frame sent before health fell.
+  private applyHealth(player: Player, frame: Frame, now: number): void {
+    if (player.condition === "alive") return;
+    const health = (frame.actor as { vitals?: { health?: { current?: number; max?: number } } } | undefined)
+      ?.vitals?.health;
+    if (!health) return; // no actor block: nothing to read
+    const current = health.current ?? 0; // proto3 omits 0
+    if (current <= 0) {
+      player.healthWasZero = true;
+    } else if (player.healthWasZero) {
+      this.setCondition(player, "alive", now);
+      console.log(`[event] ${player.name}: health above 0 again, alive`);
+    }
   }
 
   setStatus(
@@ -124,8 +150,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
     if (!connected) {
       player.state = {};
       // The game may restart before the player is back: start again from a living character
-      player.condition = "alive";
-      player.conditionSince = null;
+      this.setCondition(player, "alive", null);
       player.lastEvent = null;
     }
     this.emit("change");

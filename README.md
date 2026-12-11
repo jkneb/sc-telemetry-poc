@@ -138,7 +138,7 @@ The game reports what happens to a player's character with events (`GameEvent` i
 - The sender collects them between two uploads (see the PowerShell block); without `?events=`, the server reads the frame's own `events` block.
 - The server turns them into a lasting `condition` per player: `alive`, `downed` or `dead`, with `conditionSince`, until the event that ends it (downed until dead or respawn, dead until respawn or spawn). `lastEvent` keeps the latest event of any kind.
 - The front end shows "Downed" or "Dead" next to the player's name, in the crew blocks and the players list.
-- Known gap: the game has no "revived" event, so a downed player revived by a teammate stays "downed" until their next death, spawn or respawn.
+- Health fallback: a downed or dead character has 0 health. Once it has been seen at 0, health above 0 again (`actor.vitals.health`, even a partial heal by a teammate) puts the player back to `alive`. The game has no "revived" event, and in game (2026-12-11) DEAD and RESPAWN did not always arrive after DOWNED.
 - There is no disconnect event: see below. A disconnected player starts again as `alive`.
 
 ## Disconnections

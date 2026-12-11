@@ -27,7 +27,7 @@ Personal POC: relay Star Citizen's live telemetry to browsers (tablet, phone, an
 - `events` (`{"events":{"events":[{"type":"GAME_EVENT_TYPE_ACTOR_DOWNED"}]}}`) only exists in a single frame, alongside `actor`, and is about the player who streams it. Senders skip frames (2 POSTs/s) and the server broadcasts only the latest state, so events are never read from the displayed snapshot:
   - **Sender**: collects event types from every frame, skipped ones included, and sends them with the next POST as `?events=ACTOR_DOWNED,...` (oldest first), immediately when there is one. The future Windows client must do the same.
   - **Server** (`PlayerHub.pushFrame`): uses `?events=` when present, else the frame's own `events` block, and derives a lasting `condition` (`alive` / `downed` / `dead`, `conditionSince`) plus `lastEvent`. SPAWN/RESPAWN -> alive, DOWNED -> downed, DEAD -> dead; ENTER/LEAVE_SEAT only update `lastEvent` (seat comes from `actor.state`). Reset to `alive` on disconnect.
-  - No "revived" event exists: a revived player stays `downed` until death/spawn/respawn (known gap). No disconnect event either (see Disconnections).
+  - Health fallback (Julien, 2026-12-11): downed/dead -> alive when `actor.vitals.health.current` goes above 0 after having been seen at 0 (a revive can be a partial heal). Needed because no "revived" event exists and in game DEAD/RESPAWN did not always arrive after DOWNED. No disconnect event either (see Disconnections).
   - Event shape not yet confirmed by a real capture: fixtures contain no event.
 
 ## Architecture
