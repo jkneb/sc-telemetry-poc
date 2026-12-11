@@ -1,7 +1,8 @@
 import { Avatar } from "../components";
 import { enumLabel, seatLabel, shipLabel } from "../format";
 import type { Fleet } from "../model/fleet";
-import type { ActorFrame } from "../types";
+import type { ActorFrame, Condition } from "../types";
+import { ConditionBadge } from "./ConditionBadge";
 import { Vitals } from "./Vitals";
 
 import "./PlayersList.scss";
@@ -10,6 +11,7 @@ interface Entry {
   name: string;
   detail: string;
   connected: boolean;
+  condition: Condition;
   vitals?: ActorFrame["vitals"];
 }
 
@@ -27,6 +29,7 @@ export function groupPlayers(fleet: Fleet): PlayerGroups {
         name: member.player.name,
         detail: `${shipLabel(ship.className).model} - ${seatLabel(member.seatName, ship.className)}`,
         connected: true,
+        condition: member.player.condition,
         vitals: member.vitals,
       })),
     ),
@@ -36,11 +39,12 @@ export function groupPlayers(fleet: Fleet): PlayerGroups {
         name: p.name,
         detail: enumLabel(p.state.actor?.state?.locomotion),
         connected: true,
+        condition: p.condition,
         vitals: p.state.actor?.vitals,
       })),
     offline: fleet.standby
       .filter((p) => !p.connected)
-      .map((p) => ({ name: p.name, detail: p.error ?? "offline", connected: false })),
+      .map((p) => ({ name: p.name, detail: p.error ?? "offline", connected: false, condition: p.condition })),
   };
 }
 
@@ -69,7 +73,9 @@ function Group({ title, entries }: { title: string; entries: Entry[] }) {
           <li key={entry.name} className="players-list__player">
             <Avatar name={entry.name} dimmed={!entry.connected} />
             <span className="players-list__who">
-              <span className="players-list__name">{entry.name}</span>
+              <span className="players-list__name">
+                {entry.name} <ConditionBadge condition={entry.condition} />
+              </span>
               <span className="players-list__detail">{entry.detail}</span>
               {entry.vitals && <Vitals vitals={entry.vitals} size="sm" />}
             </span>

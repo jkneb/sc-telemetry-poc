@@ -9,7 +9,13 @@ export interface Player {
   ageMs: number | null;
   // Latest full snapshot: top-level blocks (actor, vehicle, weapons...)
   state: TelemetryFrame;
+  // Derived server-side from game events, lasts until the event that ends it
+  condition: Condition;
+  conditionSince: number | null;
+  lastEvent: { type: string; at: number } | null;
 }
+
+export type Condition = "alive" | "downed" | "dead";
 
 export type Snapshot = Record<string, Player>;
 

@@ -53,6 +53,7 @@ while true; do curl -sS --data-binary @fixtures/grpc-logs-m80-pilot.txt http://l
 - `--data-binary @file`: the `@` tells curl to send the file's contents as the request body (without it, curl would send the file name as text). `--data-binary` keeps the content byte for byte.
 - The last path segment (`Jed42`) is the player's nickname (letters, digits, `-` and `_`, max 32).
 - `sleep 0.5` gives 2 snapshots per second, like a real player. Ctrl+C to stop; the player shows as disconnected after `SILENCE_TIMEOUT_MS` (3 s).
+- To simulate a game event, add it to the URL of one request, e.g. `curl -sS --data-binary @fixtures/grpc-logs-m80-pilot.txt "http://localhost:8889/lobby/123456/snapshot/Jed42?events=ACTOR_DOWNED"` while the loop runs (`ACTOR_DEAD`, `ACTOR_RESPAWN`, `ACTOR_SPAWN` work the same way). See [Player events](#player-events).
 - To simulate several players, run one loop per terminal with another fixture (`grpc-logs-ica-pilot.txt`, `grpc-logs-ica-ventral-turret.txt`) and another nickname.
 - To test a deployed server (e.g. Render) the same way, replace `http://localhost:8889` with its URL and `123456` with its lobby code.
 
@@ -79,7 +80,7 @@ proto/
 - `GET /`: the web page
 - `GET /lobby/:code`: the lobby's web page
 - `GET /lobby/:code/events`: SSE stream (`event: snapshot`)
-- `POST /lobby/:code/snapshot/:player`: receives one full snapshot (JSON object) from a friend, answers 204
+- `POST /lobby/:code/snapshot/:player[?events=ACTOR_DOWNED,...]`: receives one full snapshot (JSON object) from a friend, plus the game events collected since the previous one, answers 204
 - `GET /lobby/:code/api/telemetry`: latest full state as JSON
 - `GET /api/health`: `{ ok: true }`, for the host's health check
 
@@ -108,14 +109,17 @@ $intervalMs = 500  # 2 snapshots per second
 [Net.ServicePointManager]::Expect100Continue = $false
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 while ($true) {
-  $lines = @(); $sent = [DateTime]::MinValue
+  $lines = @(); $events = @(); $sent = [DateTime]::MinValue
   grpcurl -plaintext -import-path . -proto sc_game_telemetry_v1.proto 127.0.0.1:2942 sc.game.telemetry.v1.GameTelemetryService/TelemetryStream | ForEach-Object {
     $lines += $_
     if ($_ -ne "}") { return }
     $frame = $lines -join "`n"; $lines = @()
-    if (([DateTime]::Now - $sent).TotalMilliseconds -lt $intervalMs) { return }
+    # Game events (downed, dead, respawn...) exist in one frame only: keep them for the next POST
+    $events += @([regex]::Matches($frame, 'GAME_EVENT_TYPE_(\w+)') | ForEach-Object { $_.Groups[1].Value })
+    if ($events.Count -eq 0 -and ([DateTime]::Now - $sent).TotalMilliseconds -lt $intervalMs) { return }
     $sent = [DateTime]::Now
-    try { Invoke-RestMethod -Method Post -Uri $url -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($frame)) -TimeoutSec 5 | Out-Null }
+    $uri = if ($events.Count) { "$($url)?events=$($events -join ',')" } else { $url }
+    try { Invoke-RestMethod -Method Post -Uri $uri -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($frame)) -TimeoutSec 5 | Out-Null; $events = @() }
     catch { Write-Warning $_.Exception.Message }
   }
   Write-Host "grpcurl stopped (game closed or not started), retrying in 5 s"
@@ -123,9 +127,19 @@ while ($true) {
 }
 ```
 
-grpcurl reads the game; the block rebuilds each JSON object (grpcurl ends each one with a `}` line) and POSTs at most one snapshot every 500 ms, so 2 short requests per second. Short requests are required: hosts like Render buffer a request body until it ends, so an endless `curl -T -` upload never reached the server. The block loops forever: when the game is closed (or not started yet), grpcurl fails and it tries again 5 seconds later. Ctrl+C to stop.
+grpcurl reads the game; the block rebuilds each JSON object (grpcurl ends each one with a `}` line) and POSTs at most one snapshot every 500 ms, so 2 short requests per second. Game events (downed, dead, respawn, enter/leave seat) only exist in the single frame where they happen, so the block collects them from every frame, skipped ones included, sends them right away with the current snapshot (`?events=ACTOR_DOWNED,...`) and keeps them for the next try if the POST fails. Short requests are required: hosts like Render buffer a request body until it ends, so an endless `curl -T -` upload never reached the server. The block loops forever: when the game is closed (or not started yet), grpcurl fails and it tries again 5 seconds later. Ctrl+C to stop.
 
 To test without Windows or the game, replay a fixture with curl instead (see [Local development](#local-development)).
+
+## Player events
+
+The game reports what happens to a player's character with events (`GameEvent` in the `.proto`): `ACTOR_SPAWN`, `ACTOR_DOWNED`, `ACTOR_DEAD`, `ACTOR_RESPAWN`, `ACTOR_ENTER_SEAT`, `ACTOR_LEAVE_SEAT`. Each one is in a single frame only, for the player who streams it.
+
+- The sender collects them between two uploads (see the PowerShell block); without `?events=`, the server reads the frame's own `events` block.
+- The server turns them into a lasting `condition` per player: `alive`, `downed` or `dead`, with `conditionSince`, until the event that ends it (downed until dead or respawn, dead until respawn or spawn). `lastEvent` keeps the latest event of any kind.
+- The front end shows "Downed" or "Dead" next to the player's name, in the crew blocks and the players list.
+- Known gap: the game has no "revived" event, so a downed player revived by a teammate stays "downed" until their next death, spawn or respawn.
+- There is no disconnect event: see below. A disconnected player starts again as `alive`.
 
 ## Disconnections
 

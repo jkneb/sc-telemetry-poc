@@ -24,7 +24,11 @@ Personal POC: relay Star Citizen's live telemetry to browsers (tablet, phone, an
   - Seated in a ship: `actor`, `vehicle`, `weapons`.
 - A missing block means the data no longer exists (proto3 does not send default values).
 - **State is replaced on every frame, never merged.** Merging left stale blocks on screen (bug fixed).
-- `events` (e.g. `EVENT_TYPE_ACTOR_ENTER_SEAT`) only exists in a single frame, alongside `actor`. With the 100 ms throttle, it almost never reaches the browser. This is **accepted and intended**: no history, no timestamps, no priority sending.
+- `events` (`{"events":{"events":[{"type":"GAME_EVENT_TYPE_ACTOR_DOWNED"}]}}`) only exists in a single frame, alongside `actor`, and is about the player who streams it. Senders skip frames (2 POSTs/s) and the server broadcasts only the latest state, so events are never read from the displayed snapshot:
+  - **Sender**: collects event types from every frame, skipped ones included, and sends them with the next POST as `?events=ACTOR_DOWNED,...` (oldest first), immediately when there is one. The future Windows client must do the same.
+  - **Server** (`PlayerHub.pushFrame`): uses `?events=` when present, else the frame's own `events` block, and derives a lasting `condition` (`alive` / `downed` / `dead`, `conditionSince`) plus `lastEvent`. SPAWN/RESPAWN -> alive, DOWNED -> downed, DEAD -> dead; ENTER/LEAVE_SEAT only update `lastEvent` (seat comes from `actor.state`). Reset to `alive` on disconnect.
+  - No "revived" event exists: a revived player stays `downed` until death/spawn/respawn (known gap). No disconnect event either (see Disconnections).
+  - Event shape not yet confirmed by a real capture: fixtures contain no event.
 
 ## Architecture
 
@@ -51,9 +55,9 @@ Players ──grpcurl | PowerShell, POST /lobby/:code/snapshot/:name 2/s──> 
 ```
 src/
   config.ts       settings, env vars
-  players.ts      PlayerHub: players and their latest snapshot
+  players.ts      PlayerHub: players, their latest snapshot, condition derived from game events
   lobby.ts        /lobby/:code router: code check, page, mounts snapshot + events, JSON state
-  snapshot.ts     POST /lobby/:code/snapshot/:player, one full snapshot per request
+  snapshot.ts     POST /lobby/:code/snapshot/:player[?events=...], one full snapshot per request + collected events
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /lobby/:code/events, throttled SSE broadcast + heartbeat
   fixtures.ts     offline dev: replays fixtures/*.txt as Jed42, Menos, Abreuvoir, JamesFractal (assigned by sorted order), then "Player N" through PlayerHub.pushFrame (source "fixture"). Never derive a name or role from file names: identity and seat must be inferred from stream data only

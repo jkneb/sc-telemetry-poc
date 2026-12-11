@@ -2,6 +2,7 @@ import { Avatar, Card, StatusDot } from "../components";
 import { seatLabel } from "../format";
 import type { CrewMember } from "../model/fleet";
 
+import { ConditionBadge } from "./ConditionBadge";
 import { Vitals } from "./Vitals";
 
 import "./CrewList.scss";
@@ -28,7 +29,9 @@ function CrewRow({ member }: { member: CrewMember }) {
       <div className="crew__who">
         <Avatar name={player.name} />
         <span className="crew__identity">
-          <span className="crew__name">{player.name}</span>
+          <span className="crew__name">
+            {player.name} <ConditionBadge condition={player.condition} />
+          </span>
           <span className="crew__seat">{seatLabel(member.seatName, className)}</span>
         </span>
         <StatusDot
