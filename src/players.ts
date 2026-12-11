@@ -62,10 +62,10 @@ interface HubEvents {
  * Emits "change" whenever any player's data or status changes.
  */
 export class PlayerHub extends EventEmitter<HubEvents> {
-  private readonly players = new Map<string, Player>();
+  private readonly players: Record<string, Player> = {};
 
   private get(name: string, source: PlayerSource): Player {
-    let player = this.players.get(name);
+    let player = this.players[name];
     if (!player) {
       player = {
         name,
@@ -80,7 +80,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
         healthWasZero: false,
         lastEvent: null,
       };
-      this.players.set(name, player);
+      this.players[name] = player;
     }
     player.source = source;
     return player;
@@ -163,7 +163,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
    */
   expireSilent(timeoutMs: number): void {
     const now = Date.now();
-    for (const player of this.players.values()) {
+    for (const player of Object.values(this.players)) {
       if (player.connected && player.lastSeen !== null && now - player.lastSeen > timeoutMs) {
         this.setStatus(player.name, player.source, false, `Offline`);
       }
@@ -174,7 +174,7 @@ export class PlayerHub extends EventEmitter<HubEvents> {
   snapshot(): Record<string, Player & { ageMs: number | null }> {
     const now = Date.now();
     return Object.fromEntries(
-      [...this.players].map(([name, p]) => [
+      Object.entries(this.players).map(([name, p]) => [
         name,
         { ...p, ageMs: p.lastSeen ? now - p.lastSeen : null },
       ]),
