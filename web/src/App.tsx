@@ -3,6 +3,7 @@ import { useTelemetry } from "./useTelemetry";
 import { Header } from "./components";
 import { FleetView } from "./fleet/FleetView";
 import { PlayersMenu } from "./fleet/PlayersMenu";
+import { PlayersPanel } from "./fleet/PlayersPanel";
 import { buildFleet } from "./model/fleet";
 
 // The page is served at /lobby/<code>; the code picks which SSE stream to follow
@@ -23,11 +24,15 @@ function Lobby({ code }: { code: string }) {
   return (
     <>
       <Header code={code} online={online}>
-        <span className="stats">{fleet.ships.length} ship(s)</span>
         <PlayersMenu fleet={fleet} connected={connected} total={list.length} />
       </Header>
-      <main>
-        {list.length === 0 ? <p className="empty">No players yet…</p> : <FleetView fleet={fleet} />}
+      <main className="lobby">
+        <div className="lobby__ships">
+          {list.length === 0 ? <p className="empty">No players yet…</p> : <FleetView fleet={fleet} />}
+        </div>
+        <aside className="lobby__players">
+          <PlayersPanel fleet={fleet} total={list.length} />
+        </aside>
       </main>
     </>
   );

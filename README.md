@@ -42,7 +42,7 @@ Then open the URL Vite prints followed by `/lobby/<code>`, e.g. `http://localhos
 
 `fixtures/` holds recorded grpcurl output, one snapshot per file. Two ways to replay them:
 
-**Built-in replay.** Use `npm run dev:fixtures` instead of `npm run dev`: it replays every file in `fixtures/` as an anonymous player (Player 1, Player 2...), through the same pipeline as a live stream. Settings come from `.env.fixtures`. File names mean nothing: who a player is and which seat they occupy must be read from the frames, as with a real stream.
+**Built-in replay.** Use `npm run dev:fixtures` instead of `npm run dev`: it replays every file in `fixtures/` as a player named in order (Jed42, Menos, Abreuvoir, JamesFractal, then Player 5, Player 6...), through the same pipeline as a live stream. Settings come from `.env.fixtures`. File names mean nothing: who a player is and which seat they occupy must be read from the frames, as with a real stream.
 
 **Acting as a remote player with curl.** This goes through the real `POST /lobby/<code>/snapshot/<player>` route, exactly like the PowerShell block below. With `npm run dev` running, in a third terminal:
 

@@ -28,7 +28,7 @@ export function ShipCard({ ship }: { ship: Ship }) {
           {mode?.mode && (
             <Badge tone={mode.spooled ? "success" : "neutral"}>
               {enumLabel(mode.mode)}
-              {mode.spooled ? " · spooled" : ""}
+              {mode.spooled ? " - spooled" : ""}
             </Badge>
           )}
           {flightState && <Badge tone="off">{flightState.isLanded ? "landed" : "in flight"}</Badge>}

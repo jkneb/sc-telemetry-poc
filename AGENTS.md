@@ -56,7 +56,7 @@ src/
   snapshot.ts     POST /lobby/:code/snapshot/:player, one full snapshot per request
   json-stream.ts  splits grpcurl's concatenated JSON output
   events.ts       GET /lobby/:code/events, throttled SSE broadcast + heartbeat
-  fixtures.ts     offline dev: replays fixtures/*.txt as "Player 1", "Player 2"... through PlayerHub.pushFrame (source "fixture"). Never derive a name or role from file names: identity and seat must be inferred from stream data only
+  fixtures.ts     offline dev: replays fixtures/*.txt as Jed42, Menos, Abreuvoir, JamesFractal (assigned by sorted order), then "Player N" through PlayerHub.pushFrame (source "fixture"). Never derive a name or role from file names: identity and seat must be inferred from stream data only
   server.ts       Express app, wiring
 web/                React + Vite front end, built to web/dist (served by Express)
   index.html

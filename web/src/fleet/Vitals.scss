@@ -8,11 +8,13 @@
 
   .vitals--md {
     font-size: 14px;
+    line-height: 20px;
   }
 
   .vitals--sm {
     gap: var(--space-50) var(--space-100);
     font-size: 12px;
+    line-height: 18px;
   }
 
   .vitals__item {

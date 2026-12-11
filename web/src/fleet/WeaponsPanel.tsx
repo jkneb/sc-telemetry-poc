@@ -12,8 +12,8 @@ export function WeaponsPanel({ ship }: { ship: Ship }) {
       {stations.map((member) => (
         <section key={member.player.name}>
           <p className="subtitle">
-            {seatLabel(member.seatName, ship.className)} · {member.player.name}
-            {member.weapons?.presetName ? ` · ${member.weapons.presetName}` : ""}
+            {seatLabel(member.seatName, ship.className)} - {member.player.name}
+            {member.weapons?.presetName ? ` - ${member.weapons.presetName}` : ""}
           </p>
           <dl className="kv">
             {member.weapons!.weapons!.map((weapon, i) => (

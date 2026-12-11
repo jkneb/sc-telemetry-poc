@@ -4,9 +4,16 @@
 @layer base {
   :root {
     /* Neutrals: all derived from this one, its hue and chroma tint the whole UI */
-    --color-neutral: oklch(61% 0.03 255);
-    --color-background: oklch(from var(--color-neutral) 16.5% calc(c * 0.25) h);
-    --color-surface: oklch(from var(--color-neutral) 21.5% calc(c * 0.45) h);
+    --color-neutral: oklch(75% 0.05 255);
+    /* Backgrounds, named like Material 3 surfaces: low/high = less/more contrast with the page */
+    --color-background: oklch(from var(--color-neutral) 12% calc(c * 0.25) h);
+    /* site background only */
+    --color-surface-low: oklch(from var(--color-neutral) 16% calc(c * 0.35) h);
+    /* quieter section, e.g. inside a surface */
+    --color-surface: oklch(from var(--color-neutral) 20% calc(c * 0.45) h);
+    /* delimits a section */
+    --color-surface-high: oklch(from var(--color-neutral) 25% calc(c * 0.55) h);
+    /* stands out: tiles, popovers */
     --color-border: oklch(from var(--color-neutral) 30% calc(c * 0.65) h);
     --color-muted: var(--color-neutral);
     --color-text: oklch(from var(--color-neutral) 91% calc(c * 0.8) h);
@@ -92,5 +99,28 @@
 
   .empty {
     color: var(--color-muted);
+  }
+
+  // Ships on the left, players column on the right; on narrow screens the column is hidden
+  // and the players stay reachable from the header's dropdown
+  .lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: var(--space-300);
+  }
+
+  .lobby__ships {
+    min-width: 0;
+  }
+
+  @media (width < 1000px) {
+    .lobby {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lobby__players {
+      display: none;
+    }
   }
 }

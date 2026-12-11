@@ -1,23 +1,11 @@
 import { Tile, type Tone } from "../components";
 import { enumLabel, fixed } from "../format";
 import type { Ship } from "../model/fleet";
-import type { PowerSystem, VehicleState } from "../types";
+import type { VehicleState } from "../types";
 
 import "./SystemsPanel.scss";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-const POWER: [PowerSystem, string][] = [
-  ["powerplants", "Power plants"],
-  ["engines", "Engines"],
-  ["weapons", "Weapons"],
-  ["shieldGenerators", "Shield gen."],
-  ["shieldEmitters", "Shield emit."],
-  ["coolers", "Coolers"],
-  ["sensors", "Sensors"],
-  ["lifeSupport", "Life support"],
-  ["gravityGenerators", "Gravity"],
-];
 
 // Low is a warning, very low an error. Values outside 0..1 have an undocumented scale: no color.
 function levelTone(value: number): Tone {
@@ -34,7 +22,7 @@ interface SystemsPanelProps {
   countermeasures: Ship["countermeasures"];
 }
 
-// One square tile per system, straight on the ship card (no panel around): levels (hull, shields, fuels), powered subsystems, countermeasures
+// One square tile per system, straight on the ship card (no panel around): levels (hull, shields, fuels), countermeasures
 export function SystemsPanel({ state, countermeasures }: SystemsPanelProps) {
   const inst = state.flight?.instruments;
   const levels = (
@@ -51,14 +39,6 @@ export function SystemsPanel({ state, countermeasures }: SystemsPanelProps) {
       {levels.map(([label, value]) => (
         <Tile key={label} label={label} value={levelText(value)} tone={levelTone(value)} />
       ))}
-      {/* proto3 omits false: a subsystem missing from the power block is off */}
-      {state.power &&
-        POWER.map(([key, label]) => {
-          const on = Boolean(state.power?.[key]);
-          return (
-            <Tile key={key} label={label} tone={on ? "success" : "off"} title={on ? "powered" : "off"} />
-          );
-        })}
       {countermeasures.map((cm, i) => (
         <Tile
           key={cm.type ?? i}

@@ -10,7 +10,7 @@ import "./CrewList.scss";
 // turret...) and how they are doing. One block per crew member, side by side when there is room.
 export function CrewList({ crew }: { crew: CrewMember[] }) {
   return (
-    <Card variant="inset" title={`Crew · ${crew.length}`} className="crew">
+    <Card variant="inset" title={`Crew - ${crew.length}`} className="crew">
       <ul className="crew__list">
         {crew.map((member) => (
           <CrewRow key={member.player.name} member={member} />

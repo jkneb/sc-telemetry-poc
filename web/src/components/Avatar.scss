@@ -1,18 +1,16 @@
 @layer components {
   .avatar {
+    --avatar-size: 28px;
     display: inline-flex;
-    flex: none;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--avatar-size);
     // Lightness and chroma fixed, only the hue changes from one player to another
-    background: oklch(72% 0.17 var(--avatar-hue, 255));
+    background: oklch(80% 0.12 var(--avatar-hue, 255));
     color: oklch(22% 0.06 var(--avatar-hue, 255));
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 0.02em;
+    font-size: 10px;
   }
 
   .avatar--dimmed {
@@ -38,7 +36,7 @@
     box-shadow: 0 0 0 2px var(--color-surface);
   }
 
-  .avatar-stack__item + .avatar-stack__item {
-    margin-left: calc(var(--space-100) * -1);
+  .avatar-stack__item+.avatar-stack__item {
+    margin-left: calc(var(--space-150) * -1);
   }
 }
