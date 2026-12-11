@@ -1,0 +1,40 @@
+@layer components {
+  .vitals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-50) var(--space-150);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vitals--md {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .vitals--sm {
+    gap: var(--space-50) var(--space-100);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .vitals__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-50);
+    white-space: nowrap;
+  }
+
+  .vitals__item .icon {
+    color: var(--color-muted);
+  }
+
+  .vitals__item--warning,
+  .vitals__item--warning .icon {
+    color: var(--color-warning);
+  }
+
+  .vitals__item--error,
+  .vitals__item--error .icon {
+    color: var(--color-error);
+  }
+}

@@ -1,0 +1,85 @@
+@layer components {
+  .meter {
+    --meter-color: var(--color-success);
+    font-size: 12px;
+  }
+
+  .meter--warning {
+    --meter-color: var(--color-warning);
+  }
+
+  .meter--error {
+    --meter-color: var(--color-error);
+  }
+
+  .meter--off {
+    --meter-color: var(--color-muted);
+  }
+
+  .meter__label {
+    color: var(--color-muted);
+  }
+
+  .meter__value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter__track {
+    border-radius: var(--radius-xs);
+    background: var(--color-border);
+    overflow: hidden;
+  }
+
+  .meter__fill {
+    display: block;
+    background: var(--meter-color);
+  }
+
+  // Label and value on one line, bar below
+  .meter--horizontal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--space-50) var(--space-100);
+
+    .meter__track {
+      grid-column: 1 / -1;
+      height: 4px;
+    }
+
+    .meter__fill {
+      height: 100%;
+      transition: inline-size 0.3s ease-out;
+    }
+  }
+
+  // Value on top, bar in the middle (filling from the bottom), label below
+  .meter--vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-50);
+    min-height: 96px;
+
+    .meter__label {
+      order: 3;
+    }
+
+    .meter__value {
+      order: 1;
+    }
+
+    .meter__track {
+      order: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      flex: 1;
+      width: 8px;
+    }
+
+    .meter__fill {
+      width: 100%;
+      transition: block-size 0.3s ease-out;
+    }
+  }
+}

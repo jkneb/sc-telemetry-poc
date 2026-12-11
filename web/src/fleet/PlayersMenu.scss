@@ -1,0 +1,49 @@
+@layer components {
+  .players-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    padding: var(--space-50) var(--space-100);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    anchor-name: --players-button;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-border);
+    }
+
+    &:has(+ .players-menu:popover-open) {
+      background: var(--color-surface-high);
+      border-color: var(--color-border);
+    }
+  }
+
+  // Opened in the top layer by the popover API: placed under the header, on the right
+  .players-menu {
+    position: fixed;
+    inset: 60px var(--space-200) auto auto;
+    width: min(320px, calc(100vw - var(--space-400)));
+    max-height: calc(100dvh - 80px);
+    margin: 0;
+    padding: var(--space-200);
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-high);
+    color: var(--color-text);
+    box-shadow: 0 8px 24px oklch(0% 0 0 / 40%);
+  }
+
+  // Where CSS anchor positioning exists, stick right under the button whatever the header's height
+  @supports (top: anchor(bottom)) {
+    .players-menu {
+      position-anchor: --players-button;
+      top: calc(anchor(bottom) + var(--space-50));
+      right: anchor(right);
+    }
+  }
+}

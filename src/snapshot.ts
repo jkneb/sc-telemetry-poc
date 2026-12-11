@@ -11,6 +11,10 @@ const PLAYER_NAME = /^[\w-]{1,32}$/;
  * Render buffer a request body until it ends, so an endless streaming upload never got through.
  * There is no "end of stream" anymore: a player who stops sending is marked disconnected by
  * PlayerHub.expireSilent after SILENCE_TIMEOUT_MS.
+ * Game events exist in a single frame only, so a sender that skips frames must collect them and
+ * send them with its next upload: `?events=ACTOR_DOWNED,ACTOR_RESPAWN` (oldest first, the
+ * GAME_EVENT_TYPE_ prefix is optional). Without that parameter, the frame's own `events` block
+ * is used. Unknown names are ignored.
  * Known gap: two players using the same name overwrite each other.
  */
 export function snapshotRouter(hub: PlayerHub): Router {
@@ -30,7 +34,9 @@ export function snapshotRouter(hub: PlayerHub): Router {
       res.status(400).send("Body must be one JSON object (a telemetry snapshot)\n");
       return;
     }
-    hub.pushFrame(name, "remote", frame as Frame);
+    const query = req.query.events;
+    const events = typeof query === "string" ? query.split(",").filter(Boolean) : undefined;
+    hub.pushFrame(name, "remote", frame as Frame, events);
     res.status(204).end();
   });
 

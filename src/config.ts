@@ -10,14 +10,6 @@ export const config = {
   publicDir: path.join(root, "web", "dist"), // built by `npm run build`
   broadcastIntervalMs: Number(process.env.BROADCAST_INTERVAL_MS ?? 100),
 
-  // Local game (the machine running this server). Set LOCAL_PLAYER="" to disable,
-  // e.g. when the server runs on a VPS with no game.
-  localPlayer: process.env.LOCAL_PLAYER ?? "local",
-  gameAddress: process.env.GAME_ADDRESS ?? "127.0.0.1:2942",
-  protoPath:
-    process.env.PROTO_PATH ??
-    path.join(root, "proto", "sc_game_telemetry_v1.proto"),
-  reconnectDelayMs: 2000,
   // A player sending no frame for this long is shown as disconnected
   silenceTimeoutMs: Number(process.env.SILENCE_TIMEOUT_MS ?? 3_000),
 

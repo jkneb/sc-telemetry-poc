@@ -1,0 +1,55 @@
+@layer components {
+  .crew__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-100);
+    padding: 0;
+    list-style: none;
+  }
+
+  // One block per crew member: avatar, name and seat, vitals below
+  .crew__member {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-150);
+    padding: var(--space-150);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .crew__who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+    min-width: 0;
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      align-self: flex-start;
+      margin-left: auto;
+    }
+  }
+
+  .crew__identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .crew__name {
+    font-size: 16px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .crew__seat {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}

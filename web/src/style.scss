@@ -1,0 +1,126 @@
+@use "reset";
+@layer reset, base, components;
+
+@layer base {
+  :root {
+    /* Neutrals: all derived from this one, its hue and chroma tint the whole UI */
+    --color-neutral: oklch(75% 0.05 255);
+    /* Backgrounds, named like Material 3 surfaces: low/high = less/more contrast with the page */
+    --color-background: oklch(from var(--color-neutral) 12% calc(c * 0.25) h);
+    /* site background only */
+    --color-surface-low: oklch(from var(--color-neutral) 16% calc(c * 0.35) h);
+    /* quieter section, e.g. inside a surface */
+    --color-surface: oklch(from var(--color-neutral) 20% calc(c * 0.45) h);
+    /* delimits a section */
+    --color-surface-high: oklch(from var(--color-neutral) 25% calc(c * 0.55) h);
+    /* stands out: tiles, popovers */
+    --color-border: oklch(from var(--color-neutral) 30% calc(c * 0.65) h);
+    --color-muted: var(--color-neutral);
+    --color-text: oklch(from var(--color-neutral) 91% calc(c * 0.8) h);
+
+    /* Status */
+    --color-success: oklch(75% 0.18 153);
+    --color-warning: oklch(80% 0.16 75);
+    --color-error: oklch(65% 0.175 29);
+
+    --space-50: 4px;
+    --space-100: 8px;
+    --space-150: 12px;
+    --space-200: 16px;
+    --space-250: 20px;
+    --space-300: 24px;
+    --space-400: 32px;
+    --space-500: 40px;
+    --space-600: 48px;
+    --space-700: 56px;
+    --space-800: 64px;
+    --space-900: 72px;
+    --space-1000: 80px;
+
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font:
+      14px/1.4 ui-monospace,
+      Menlo,
+      Consolas,
+      monospace;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-300);
+    padding: var(--space-200);
+  }
+}
+
+// To be moved to one file per component
+@layer components {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-100) var(--space-200);
+    align-items: center;
+    padding: var(--space-150) var(--space-200);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+  }
+
+  .bar__aside {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    margin-left: auto;
+  }
+
+  .indicator,
+  .stats {
+    white-space: nowrap;
+  }
+
+  .stats {
+    color: var(--color-muted);
+  }
+
+  .empty {
+    color: var(--color-muted);
+  }
+
+  // Ships on the left, players column on the right; on narrow screens the column is hidden
+  // and the players stay reachable from the header's dropdown
+  .lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: var(--space-300);
+  }
+
+  .lobby__ships {
+    min-width: 0;
+  }
+
+  @media (width < 1000px) {
+    .lobby {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lobby__players {
+      display: none;
+    }
+  }
+}

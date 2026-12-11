@@ -1,0 +1,50 @@
+// In a layer, so any rule outside of it wins whatever its specificity
+@layer reset {
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // Browsers center <dialog> with margin: auto, keep it
+  *:not(dialog) {
+    margin: 0;
+  }
+
+  // Stop mobile browsers from enlarging text in landscape
+  html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  // Form controls do not inherit the page font by default
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    overflow-wrap: break-word;
+  }
+}
