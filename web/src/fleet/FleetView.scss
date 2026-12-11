@@ -1,0 +1,7 @@
+@layer components {
+  .fleet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-300);
+  }
+}

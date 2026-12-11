@@ -3,9 +3,12 @@ import path from "node:path";
 import { JsonObjectSplitter } from "./json-stream.js";
 import type { Frame, PlayerHub } from "./players.js";
 
+// Display names for replayed players, assigned in order; extra players fall back to "Player N"
+const FIXTURE_NAMES = ["Jed42", "Menoss", "Abreuvoir", "JamesFractal"];
+
 /**
  * Offline development: replays recorded grpcurl output as if players were streaming.
- * Each file in `dir` becomes one anonymous player: "Player 1", "Player 2"...
+ * Each file in `dir` becomes one player, named from FIXTURE_NAMES in order, then "Player N".
  * File names carry no meaning: like a real stream, who the player is and which seat they
  * occupy must be inferred from the frames only. Frames are pushed in a loop through
  * PlayerHub.pushFrame, so the rest of the pipeline behaves exactly as with a live game.
@@ -26,7 +29,7 @@ export function startFixtureReplay(hub: PlayerHub, dir: string, intervalMs: numb
       return frames;
     })
     .filter((frames) => frames.length > 0)
-    .map((frames, i) => ({ name: `Player ${i + 1}`, frames, next: 0 }));
+    .map((frames, i) => ({ name: FIXTURE_NAMES[i] ?? `Player ${i + 1}`, frames, next: 0 }));
 
   for (const p of players) {
     console.log(`[fixtures] ${p.name}: ${p.frames.length} frame(s)`);

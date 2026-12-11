@@ -1,0 +1,22 @@
+@layer components {
+  // Instruments on the left, boost gauge on the right at full height
+  .flight__body {
+    display: flex;
+    gap: var(--space-150);
+    flex: 1;
+  }
+
+  .flight__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-150);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flight__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-150);
+  }
+}

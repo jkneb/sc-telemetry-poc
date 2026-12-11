@@ -1,0 +1,75 @@
+@layer components {
+  .ship {
+    gap: var(--space-200);
+    max-width: 1300px;
+    padding: var(--space-200);
+  }
+
+  .ship__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-150);
+  }
+
+  .ship__name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-100);
+    font-size: 20px;
+  }
+
+  // Manufacturer code (DRAK, ORIG...) before the model, small and spaced out
+  .ship__maker {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .ship__status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-50);
+    margin-left: auto;
+  }
+
+  // Crew first on 2/3, flight on 1/3; stacked on narrow screens
+  .ship__panels {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-150);
+
+    @media (width < 760px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Rows of label / value used inside the panels
+  .ship .kv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--space-50) var(--space-150);
+    font-size: 12px;
+  }
+
+  .ship .kv dt {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .ship .kv dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .ship .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-50);
+  }
+
+  .ship .subtitle {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}
